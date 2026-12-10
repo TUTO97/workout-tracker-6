@@ -155,6 +155,17 @@ button:active:not(.mic-inline){transform:scale(.96)}
 .rot-chip{background:#111;border:1px solid #242424;border-radius:14px;color:#9a9a9a;padding:6px 10px;font-size:11px;font-family:inherit;cursor:pointer}
 .rot-chip.done{background:#141414;font-weight:700}
 .rot-sub{font-size:9px;font-family:var(--mono);color:#727272;letter-spacing:.04em;line-height:1.5;margin-top:8px}
+.recline{font-size:9px;font-family:var(--mono);color:#b9a24a;letter-spacing:.08em;margin-top:4px}
+.recline.live{color:#ffd700;font-weight:700;animation:totPop .42s cubic-bezier(.2,.8,.2,1)}
+.recline.live b{font-size:11px}
+.rec-tog{background:none;border:none;padding:0;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;text-align:left}
+.rec-tog b{color:#ffd700}
+.rec-hist{margin-top:5px;padding:6px 8px;background:#15130a;border:1px solid #2e2812;border-radius:6px}
+.rec-hrow{display:flex;justify-content:space-between;gap:10px;padding:3px 0;color:#d8c98a}
+.rec-hrow b{color:#ffd700}
+.rec-hrow small{color:#8a8060}
+.sinp.rec-hit{animation:recHit 1s ease-out;border-color:#ffd700!important;color:#ffd700!important}
+@keyframes recHit{0%{box-shadow:0 0 0 0 #ffd700cc}40%{box-shadow:0 0 18px 4px #ffd70088}100%{box-shadow:0 0 0 0 #ffd70000}}
 .rec-overlay{background:radial-gradient(circle at 50% 40%,#2a2400 0%,#0c0c0c 70%)}
 .rec-was{color:#8a8a8a;font-size:10px}
 .rec-card{background:var(--card);border:1px solid #ffd70030;border-radius:8px;margin-bottom:12px;overflow:hidden}
@@ -2513,6 +2524,7 @@ function riH(id,i,v){
   saveSetsCache();
   updateGoalRing(id);
   updTodayTotal(id);
+  liveRecordCheck(id,i);
 }
 function wiH(id,i,v){if(sets[id]){sets[id][i].weight=v;saveSetsCache();updateGoalRing(id);}}
 function miH(id,i,v){if(sets[id]){sets[id][i].mins=v;saveSetsCache();updateGoalRing(id);}}
@@ -2543,6 +2555,7 @@ function removeSet(id,i){
   updScore();
   saveSetsCache();
   updTodayTotal(id);
+  liveRecordCheck(id,null,true);
 }
 
 function setsHTML(ex){
@@ -2868,6 +2881,7 @@ function renderTrack(){
           ${restLineHTML(ex,idx===exs.length-1)}
           <div class="lastline" id="last-${ex.id}" style="display:none"></div>
           <div class="todayline" id="tot-${ex.id}" style="display:none" aria-live="polite"></div>
+          <div class="recline" id="recl-${ex.id}" style="display:none" aria-live="polite"></div>
         </div>
         <div class="exright">
           ${goalRingHTML(ex)}
@@ -2895,6 +2909,7 @@ function renderTrack(){
   fetchLastHints();
   renderConsistency();
   renderRotation();
+  paintAllRecordLines();
   renderJourney();
   renderStretches();
 }
@@ -3320,7 +3335,7 @@ async function loadLogPhotos(d){
 async function renderHistory(){
   const d=getActiveDay();if(!d)return;
   document.getElementById("content").innerHTML=`<div class="loading-state">LOADING LOG...</div>`;
-  const[h]=await Promise.all([dayHistory(d.key),loadLogPhotos(d)]);
+  const[h]=await Promise.all([dayHistory(d.key),loadLogPhotos(d),loadRecordHistory()]);
   const extraCount=h.filter(isExtra).length;
   let html=`<div class="log-header"><div class="slbl">${esc(d.label).toUpperCase()} LOG — ${h.length-extraCount} SESSION${h.length-extraCount!==1?"S":""}${extraCount?` <span style="color:#8a4a4a">+ ${extraCount} EXTRA</span>`:""}</div><span style="display:flex;gap:6px"><button class="export-btn" onclick="pickImport()">⬆ IMPORT</button><button class="export-btn" onclick="exportData(this)">⬇ EXPORT JSON</button></span></div>`;
   // Form photo shelf — every exercise on this day, tap to open its gallery
@@ -3585,7 +3600,7 @@ async function doDelete(k){
     // cached read of workout_sessions — without invalidating them here,
     // a deleted session kept showing as "trained" until a full reload.
     consistCache=null;
-    lastHintCache={};
+    lastHintCache={};recHist=null;
     journeySessions=null;rotCache=null;
     renderHistory();
     renderConsistency();
@@ -3601,7 +3616,7 @@ async function setSessionExtra(day_key,date,extra){
   const notes={...(row.notes||{}),extra:!!extra};
   const{error}=await sb.from("workout_sessions").update({notes}).eq("id",row.id);
   if(error){console.error(error);return false;}
-  consistCache=null;lastHintCache={};
+  consistCache=null;lastHintCache={};recHist=null;
   return true;
 }
 async function toggleSessionExtra(k,extra){
@@ -3675,7 +3690,7 @@ Replace it with this one?`)){updSave();return;}
     if(error){console.error(error);b.textContent="⚠ SAVE FAILED";b.style.color="#ff6030";b.style.border="1px solid #ff6030";setTimeout(()=>updSave(),2500);}
     else if(editSess){
       // Edited an old session: back to today's own sets (kept in the cache all along)
-      editSess=null;consistCache=null;lastHintCache={};journeySessions=null;rotCache=null;
+      editSess=null;consistCache=null;lastHintCache={};recHist=null;journeySessions=null;rotCache=null;
       sets={};caliSaveDate=null;saved=false;initSets();
       if(view==="track")renderTrack();
       updScore();updSave();
@@ -3683,7 +3698,7 @@ Replace it with this one?`)){updSave();return;}
       checkRecords(d,saveDate,savedSets);
     }
     else{
-      saved=true;updSave();clearSetsCache(d.key);consistCache=null;lastHintCache={};journeySessions=null;rotCache=null;renderConsistency();
+      saved=true;updSave();clearSetsCache(d.key);consistCache=null;lastHintCache={};recHist=null;journeySessions=null;rotCache=null;renderConsistency();
       resetTrackState(d);updSave(); // chip + hint back to "counts" for the next session
       if(view==="track")renderTrack();
       showToast(saveDate===td()?"Session saved":`Saved for ${fmtDay(saveDate)}`,"🌳 TREE",requestHome);
@@ -3891,7 +3906,8 @@ async function buildCoachContext(){
   const rotRows=await fetchRotation().catch(()=>null),rotSt=rotRows&&rotationState(rotRows);
   const rotation=rotSt?{note:"Information only. The user has no fixed weekdays and decides every day himself which day to train; the app is a gauge, not a planner. This shows which counted days he has done in the current round and which he hasn't yet. Never tell him which day to do or that he 'should' do one, unless he asks you.",
     order:rotSt.order.map(k=>dayNameByKey[k]||k),doneThisRound:[...rotSt.done].map(k=>dayNameByKey[k]||k),notYetThisRound:rotSt.order.filter(k=>!rotSt.done.has(k)).map(k=>dayNameByKey[k]||k)}:null;
-  const records=getRecords().slice(0,15).map(r=>({date:r.date,exercise:r.name,bestSingleSet:r.value,unit:r.unit,previousBest:r.prev}));
+  await loadRecordHistory();
+  const records=recordEvents().slice(0,15).map(r=>({date:r.date,exercise:r.name,bestSingleSet:r.value,unit:r.unit,previousBest:r.prev}));
   return{today:td(),journey,stretches,routine,recentSessions,consistency,rotation,records,savedVersionLabels,storage,formPhotoNotes,
     profile:(coachProfile.about||"").trim()||null,
     memorySummary:(coachProfile.summary||"").trim()||null};
@@ -4115,7 +4131,7 @@ async function applyProposal(idx){
       saveStore(store);flushConfig();
     }
     msg.applied=true;
-    consistCache=null;lastHintCache={}; // day counting or session flags may have changed
+    consistCache=null;lastHintCache={};recHist=null; // day counting or session flags may have changed
     if(msg.id)sb.from("coach_messages").update({applied:true}).eq("id",msg.id).then(()=>{});
     if(view==="track")setDay(Math.min(aDay,Math.max(0,getDays().length-1)));
     renderCoach(true);
@@ -5037,7 +5053,7 @@ function resetAllUserState(keepDrafts){
   aDay=0;aProg=0;aExDay=0;aExId=null;aOvKey=null;
   view="track";editMode=false;saved=false;saveBusy=false;
   coachMessages=[];coachProfile={about:"",summary:""};coachBusy=false;
-  consistCache=null;lastHintCache={};routineVersions=null;
+  consistCache=null;lastHintCache={};recHist=null;routineVersions=null;
   logPhotos={byEx:{},byExDate:{}};drag=null;saveArmed=false;clearTimeout(saveArmTimer);
   photoMeta={};storageOpen=false;hideToast();
   journeySessions=null;journeyEditOpen=false;stretchUrls={};stretchUploadId=null;
@@ -5048,7 +5064,7 @@ function resetAllUserState(keepDrafts){
   cjEditOpen=false;
   runMtnOpen=new Set();runMtnFlare=new Set();runMtnLitSession=new Set();runMtnClimbedOpen=false;runSummitToastAt=0;rmEditId=null;
   runExtrasMissing=false;runExtrasChecked=false;
-  lastTotals={};nsQueue=[];nsIdx=0;nsReason=null;nsPrompted=false;nsLater=new Set();nsSeq++;lockSeq++;
+  lastTotals={};recLive={};nsQueue=[];nsIdx=0;nsReason=null;nsPrompted=false;nsLater=new Set();nsSeq++;lockSeq++;
   stQueue=[];stIdx=0;stPrompted=false;stLater=new Set();stCur=null;gySel=null;gyData=null;gySeq++;
   {const hl=document.getElementById("homeLock");if(hl){hl._anim?.cancel();hl._anim=null;hl._h=undefined;hl.innerHTML="";hl.hidden=true;hl.style.overflow="";}}
   cyDates=null;cyFirst=undefined;cySel=null;cySeq++;
@@ -5434,7 +5450,7 @@ const UPDATES=[
   {date:"2026-12-10",items:[
     ["⏱","Rest timer between sets","Tap ▶ REST TIMER when you finish a set and it counts your rest against your target, then ■ STOP to save it. Timing with Siri instead? Tap SET IT MYSELF and drag the slider. ✕ takes it off. Next time you'll see how long you rested last time."],
     ["✏️","Edit past sessions","Logged something wrong? In LOG, open a session and tap ✏️ EDIT THIS SESSION, fix it, then SAVE CHANGES."],
-    ["🏆","Records","Beat your best ever single set (most reps or longest hold) and a NEW RECORD screen pops up. Every record is listed in LOG under 🏆 RECORDS."],
+    ["🏆","Records, with a clang","The moment a set you type beats your best ever (most reps or longest hold), you hear a CLANG and the set glows gold. Each exercise shows your best: tap it to see every date you broke your record. LOG lists them all under 🏆 RECORDS, going back through all your old sessions."],
     ["🛠","Support exercises","In Edit, set an exercise's KIND to SUPPORT (negatives, holds, raises that build a main skill). No number to beat, just slow, hard reps. You can say which main exercise it supports."],
     ["🔁","Rotation","On TRACK you can see which of your days you've done this round and which you haven't yet. It's just a gauge: you pick the day. ↺ NEW ROUND starts it again."],
     ["📅","Gym calendar button","A clear GYM CALENDAR button under the weekly dots opens your whole year."],
@@ -6570,7 +6586,7 @@ async function importBackup(input){
     console.error(e);
     alert(`Import stopped part-way: ${e.message||"connection problem"}.\nAdded so far: ${addedS} workouts, ${addedR} cardio sessions. Running it again is safe — it skips what's already there.`);
   }
-  consistCache=null;lastHintCache={};journeySessions=null;runsCache=null;rotCache=null;
+  consistCache=null;lastHintCache={};recHist=null;journeySessions=null;runsCache=null;rotCache=null;
   if(replaced){aDay=0;renderTabs();setDay(0);}
   if(appMode==="home")refreshHomeCounts(homeRenderSeq);else if(appMode==="run")renderRunApp();else if(view==="history")renderHistory();
   showToast(`Imported ${addedS} workout${addedS!==1?"s":""}, ${addedR} cardio session${addedR!==1?"s":""}${addedM?`, ${addedM} mountain${addedM!==1?"s":""}`:""}${replaced?" and your routine":""}`);
@@ -7615,8 +7631,125 @@ function showRecords(list){
 function closeRecord(){document.getElementById("recordOverlay").classList.remove("show");}
 let recordsOpen=false;
 function toggleRecords(){recordsOpen=!recordsOpen;const b=document.getElementById("recBody"),c=document.getElementById("recChev");if(b)b.hidden=!recordsOpen;if(c)c.textContent=recordsOpen?"▴":"▾";}
+// ── RECORD HISTORY + THE LIVE "CLANG" ─────────────────
+// Worked out from every saved session: for each exercise name (same name = one
+// exercise, support and cardio left out, nothing before its latest form reset),
+// the best single set and every date it was beaten. The first time ever isn't a
+// record. While you type, a set that beats your best ever goes CLANG at once.
+let recHist=null,recHistLoading=null,recLive={};
+async function loadRecordHistory(){
+  if(recHist)return recHist;
+  if(recHistLoading)return recHistLoading;
+  recHistLoading=(async()=>{
+    const user=await currentUser();if(!user)return null;
+    const{data,error}=await sb.from("workout_sessions").select("day_key,date,sets").eq("user_id",user.id).order("date",{ascending:true});
+    if(error){console.error(error);return null;}
+    const exOf={};
+    getArchive().forEach(a=>{if(a.ex)exOf[a.ex.id]=a.ex;(a.day?.exercises||[]).forEach(e=>exOf[e.id]=e);});
+    getDays().forEach(d=>(d.exercises||[]).forEach(e=>exOf[e.id]=e));
+    const cut={};
+    Object.values(exOf).forEach(e=>{const k=recKey(e.name);(e.formResets||[]).forEach(r=>{if(r.date<=td()&&r.date>(cut[k]||""))cut[k]=r.date;});});
+    const by={};
+    (data||[]).forEach(r=>{
+      const best={};
+      Object.entries(r.sets||{}).forEach(([id,rows])=>{
+        const e=exOf[id];if(!e||e.support||e.type==="cardio")return;
+        const k=recKey(e.name),b=bestSet(rows);if(!k||!(b>0))return;
+        if(!best[k]||b>best[k].b)best[k]={b,e};
+      });
+      Object.entries(best).forEach(([k,{b,e}])=>{
+        if(r.date<(cut[k]||""))return;
+        const h=by[k]=by[k]||{name:e.name,unit:unitOf(e),best:0,events:[],sessions:[]};
+        h.sessions.push({date:r.date,dk:r.day_key,b});
+        if(h.best>0&&b>h.best)h.events.push({date:r.date,value:b,prev:h.best});
+        if(b>h.best)h.best=b;
+      });
+    });
+    recHist={by};return recHist;
+  })();
+  try{return await recHistLoading;}finally{recHistLoading=null;}
+}
+// Best ever for this exercise, leaving out the session being typed right now
+function recBestBefore(ex){
+  const h=recHist?.by[recKey(ex.name)];if(!h)return 0;
+  const dk=getActiveDay()?.key,date=editSess?editSess.date:(caliSaveDate||td());
+  return h.sessions.reduce((m,x)=>x.dk===dk&&x.date===date?m:Math.max(m,x.b),0);
+}
+let audioCtx=null;
+function ensureAudio(){
+  try{
+    if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;audioCtx=new AC();}
+    if(audioCtx.state==="suspended")audioCtx.resume();
+  }catch{return null;}
+  return audioCtx;
+}
+// iOS only lets sound start from a touch, so the audio is woken on the first one
+document.addEventListener("pointerdown",()=>{ensureAudio();},{passive:true});
+// A struck-metal clang: a few inharmonic partials that ring out, plus a short hit of noise
+function clang(){
+  const ac=ensureAudio();if(!ac)return;
+  try{
+    const t=ac.currentTime+.01,out=ac.createGain();out.gain.value=.45;out.connect(ac.destination);
+    [[523,1,1.7],[1307,.55,1.2],[2093,.36,.9],[3306,.22,.55],[4520,.12,.35]].forEach(([f,a,d])=>{
+      const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+      o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05);
+    });
+    const buf=ac.createBuffer(1,Math.floor(ac.sampleRate*.05),ac.sampleRate),ch=buf.getChannelData(0);
+    for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+    const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),ng=ac.createGain();
+    src.buffer=buf;hp.type="highpass";hp.frequency.value=2500;ng.gain.value=.3;
+    src.connect(hp);hp.connect(ng);ng.connect(out);src.start(t);
+  }catch{}
+  try{if(navigator.vibrate)navigator.vibrate([30,40,90]);}catch{}
+}
+// Called as you type (i = the set just typed) and on render (silent)
+function liveRecordCheck(exId,i,silent){
+  const ex=(getActiveDay()?.exercises||[]).find(e=>e.id===exId);
+  const el=document.getElementById(`recl-${exId}`);
+  if(!ex||!el||ex.support||ex.type==="cardio"||!recHist)return;
+  const prev=recBestBefore(ex),now=bestSet(sets[exId]);
+  if(prev>0&&now>prev){
+    if(!silent&&now>(recLive[exId]||0)){
+      clang();
+      const inp=i!=null?document.getElementById(`r-${exId}-${i}`):null;
+      if(inp&&!reducedMotion()){inp.classList.remove("rec-hit");void inp.offsetWidth;inp.classList.add("rec-hit");}
+    }
+    recLive[exId]=now;
+    el.className="recline live";
+    el.innerHTML=`🏆 NEW RECORD — <b>${fmtRec(now,unitOf(ex))}</b> in one set · your best was ${fmtRec(prev,unitOf(ex))}`;
+    el.style.display="block";
+    return;
+  }
+  recLive[exId]=0;
+  paintRecordLine(ex);
+}
+function paintRecordLine(ex){
+  const el=document.getElementById(`recl-${ex.id}`);if(!el)return;
+  const h=recHist?.by[recKey(ex.name)];
+  if(!h||!(h.best>0)||ex.support||ex.type==="cardio"){el.style.display="none";return;}
+  const ev=h.events,open=el.dataset.open==="1",u=unitOf(ex);
+  el.className="recline";
+  el.innerHTML=`<button class="rec-tog" onclick="toggleRecordLine('${ex.id}')">🏆 BEST <b>${fmtRec(h.best,u)}</b>${ev.length?` · RECORD BROKEN ${ev.length}×, LAST ${esc(fmtShort(ev[ev.length-1].date).toUpperCase())} ${open?"▴":"▾"}`:""}</button>${open&&ev.length?`<div class="rec-hist">${ev.slice().reverse().map(x=>`<div class="rec-hrow"><span>${esc(fmtDay(x.date))}</span><span><b>${fmtRec(x.value,u)}</b> <small>was ${x.prev}</small></span></div>`).join("")}</div>`:""}`;
+  el.style.display="block";
+}
+function toggleRecordLine(exId){
+  const el=document.getElementById(`recl-${exId}`);if(!el)return;
+  el.dataset.open=el.dataset.open==="1"?"":"1";
+  const ex=(getActiveDay()?.exercises||[]).find(e=>e.id===exId);if(ex)paintRecordLine(ex);
+}
+async function paintAllRecordLines(){
+  const d=getActiveDay();if(!d)return;
+  await loadRecordHistory();
+  const cur=getActiveDay();if(!cur||cur.key!==d.key)return;
+  (cur.exercises||[]).forEach(ex=>liveRecordCheck(ex.id,null,true));
+}
+function recordEvents(){
+  if(!recHist)return[];
+  return Object.values(recHist.by).flatMap(h=>h.events.map(e=>({...e,name:h.name,unit:h.unit}))).sort((a,b)=>b.date.localeCompare(a.date));
+}
 function recordsCardHTML(){
-  const recs=getRecords();if(!recs.length)return"";
+  const recs=recordEvents();if(!recs.length)return"";
   return`<div class="rec-card"><button class="rec-head" onclick="toggleRecords()"><span>🏆 RECORDS · ${recs.length}</span><span id="recChev">${recordsOpen?"▴":"▾"}</span></button>
     <div id="recBody"${recordsOpen?"":" hidden"}>${recs.slice(0,60).map(r=>`<div class="rec-row"><span class="rec-d">${esc(fmtShort(r.date).toUpperCase())}</span><span class="rec-n">${esc(r.name)}</span><span class="rec-v">${fmtRec(r.value,r.unit)}<small> was ${r.prev}</small></span></div>`).join("")}</div></div>`;
 }
