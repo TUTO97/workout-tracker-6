@@ -3786,7 +3786,8 @@ async function buildCoachContext(){
         const mins=rows.map(r=>r.mins).filter(v=>v!==""&&v!=null);
         return{name:ex?.name||exId,km:reps,mins,pace:fmtPace(reps.reduce((a,b)=>a+parseFloat(b),0),mins.reduce((a,b)=>a+parseFloat(b),0))||null,note:s.notes?.exNotes?.[exId]||null};
       }
-      return{name:ex?.name||exId,[ex?.type==="timed"?"seconds":"reps"]:reps,kg,...(assist.length?{assistLevel:assist}:{}),note:s.notes?.exNotes?.[exId]||null};
+      const rests=rows.map((r,i)=>i?normRest(r?.rest):null);
+      return{name:ex?.name||exId,...(ex?.support?{support:true}:{}),[ex?.type==="timed"?"seconds":"reps"]:reps,kg,...(assist.length?{assistLevel:assist}:{}),...(rests.some(v=>v!=null)?{restTakenSec:rests}:{}),note:s.notes?.exNotes?.[exId]||null};
     });
     return{day:dayNameByKey[s.day_key]||s.day_key,date:s.date,score:s.score,...(isExtra(s)?{extra:true,note_on_extra:"flagged as an extra session — counts as showing up for the week, but excluded from averages, graphs and vs-prev"}:{}),dayNote:s.notes?.dayNote||null,exercises:exSummary};
   });
@@ -3997,6 +3998,8 @@ function applySingleEdit(p){
     const ex=store.days[dayIdx].exercises.find(e=>e.id===p.exercise_id);
     if(!ex)throw new Error("exercise not found");
     if(p.field==="restSets"||p.field==="restNext")ex[p.field]=normRest(p.value);
+    else if(p.field==="support")ex.support=p.value===true||p.value==="true";
+    else if(p.field==="supports")ex.supports=typeof p.value==="string"?p.value.slice(0,80):"";
     else ex[p.field]=p.field==="sets"?Math.max(1,Math.min(10,parseInt(p.value)||3)):p.value;
   }else if(p.type==="replace_exercise"){
     const i=store.days[dayIdx].exercises.findIndex(e=>e.id===p.exercise_id);
