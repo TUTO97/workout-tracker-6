@@ -128,6 +128,42 @@ button:active:not(.mic-inline){transform:scale(.96)}
 
 /* LAST SESSION HINT */
 .lastline{font-size:9px;font-family:var(--mono);color:#767676;letter-spacing:.08em;margin-top:5px}
+.lastrest{color:#8f8f8f}
+.restgap{display:flex;align-items:center;gap:6px;padding-left:35px;min-height:24px}
+.rg-add{background:none;border:1px dashed #2a2a2a;border-radius:12px;color:#7a7a7a;font-size:8px;font-family:var(--mono);letter-spacing:.1em;padding:4px 10px;cursor:pointer}
+.rg-pm{width:26px;height:22px;background:#111;border:1px solid #262626;border-radius:4px;color:#a3a3a3;font-size:13px;line-height:1;cursor:pointer;padding:0}
+.rg-val{font-size:9px;font-family:var(--mono);color:#d6d6d6;letter-spacing:.08em;font-weight:700;min-width:70px;text-align:center}
+.rg-last{font-size:8px;font-family:var(--mono);color:#727272;letter-spacing:.08em;margin-left:auto}
+.hexrest{color:#8a8a8a;font-size:9px}
+.sup-badge{font-size:8px;font-family:var(--mono);letter-spacing:.14em;font-weight:700;padding:3px 7px;border-radius:3px;white-space:nowrap;background:#38bdf815;color:#38bdf8;border:1px solid #38bdf838}
+.supline{font-size:9px;font-family:var(--mono);color:#7fb7d4;letter-spacing:.06em;line-height:1.5;margin-top:5px}
+.supline b{color:#cfeaf8}
+.todayline.sup{color:#7fb7d4}
+.sup-sel{flex:2;margin-bottom:0;font-size:13px}
+.dtab-next{display:inline-block;margin-left:6px;padding:1px 4px;border-radius:2px;background:#d4ff00;color:#000;font-size:7px;letter-spacing:.1em;vertical-align:1px}
+.dtab.on .dtab-next{background:#000;color:#fff}
+.rot-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.rot-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.rot-l{font-size:8px;font-family:var(--mono);color:#8a8a8a;letter-spacing:.14em;font-weight:700}
+.rot-reset{background:none;border:none;color:#6f6f6f;font-size:8px;font-family:var(--mono);letter-spacing:.1em;cursor:pointer;padding:4px 0}
+.rot-chips{display:flex;flex-wrap:wrap;gap:5px}
+.rot-chip{background:#111;border:1px solid #242424;border-radius:14px;color:#9a9a9a;padding:6px 10px;font-size:11px;font-family:inherit;cursor:pointer}
+.rot-chip.done{color:#5f5f5f;border-style:dashed;text-decoration:line-through;text-decoration-color:#444}
+.rot-chip.next{background:#141414;font-weight:700;border-width:1.5px}
+.rot-chip b{font-family:var(--mono);font-size:8px;letter-spacing:.12em;margin-left:3px}
+.rot-sub{font-size:9px;font-family:var(--mono);color:#727272;letter-spacing:.04em;line-height:1.5;margin-top:8px}
+.rec-overlay{background:radial-gradient(circle at 50% 40%,#2a2400 0%,#0c0c0c 70%)}
+.rec-was{color:#8a8a8a;font-size:10px}
+.rec-card{background:var(--card);border:1px solid #ffd70030;border-radius:8px;margin-bottom:12px;overflow:hidden}
+.rec-head{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:none;color:#ffd700;padding:11px 12px;font-size:10px;font-family:var(--mono);letter-spacing:.12em;font-weight:700;cursor:pointer}
+.rec-row{display:flex;align-items:baseline;gap:10px;padding:7px 12px;border-top:1px solid #1c1c1c;font-size:12px}
+.rec-d{flex-shrink:0;width:54px;font-size:9px;font-family:var(--mono);color:#8a8a8a;letter-spacing:.08em}
+.rec-n{flex:1;min-width:0;color:var(--text)}
+.rec-v{flex-shrink:0;font-family:var(--mono);font-weight:700;color:#ffd700;font-size:11px}
+.rec-v small{color:#777;font-weight:400;font-size:9px;margin-left:4px}
+.edit-sess{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:10px 12px;background:#1a1606;border:1px solid #ffd70055;border-radius:8px;color:#ffe27a;font-size:10px;font-family:var(--mono);letter-spacing:.08em;font-weight:700}
+.edit-sess button{flex-shrink:0;background:transparent;border:1px solid #ffd70066;border-radius:4px;color:#ffe27a;font-size:9px;font-family:var(--mono);letter-spacing:.12em;padding:6px 10px;cursor:pointer}
+.extra-btn.edit-sess-btn{border-color:#ffd70040;color:#ffe27a}
 .hexkg{color:#767676;font-size:9px;font-family:var(--mono)}
 /* SETS STEPPER */
 .sets-count{min-width:38px;text-align:center;font-weight:800;font-style:italic;font-size:16px;color:var(--text);display:inline-flex;align-items:center;justify-content:center}
@@ -149,6 +185,8 @@ button:active:not(.mic-inline){transform:scale(.96)}
 .consist-slash{font-size:12px;font-family:var(--mono);color:#767676}
 .consist-lbl{font-size:7px;font-family:var(--mono);color:#767676;letter-spacing:.14em;margin-left:6px}
 .consist-dots{display:flex;gap:4px}
+.gy-open{width:100%;margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#11140b;border:1px solid #2a3316;border-radius:8px;color:#d9ec8a;padding:10px 12px;font-size:10px;font-family:var(--mono);letter-spacing:.06em;font-weight:700;cursor:pointer;text-align:left}
+.gy-open-go{flex-shrink:0;background:#d4ff00;color:#000;border-radius:4px;padding:4px 8px;font-size:9px;letter-spacing:.12em}
 .cdot{width:22px;height:22px;border-radius:5px;border:1px solid #222;background:#0e0e0e;color:#9a9a9a;font-size:9px;font-family:var(--mono);font-weight:700;display:flex;align-items:center;justify-content:center}
 .cdot.future{opacity:.4}
 .cdot.today{box-shadow:0 0 0 1px #444}
@@ -897,6 +935,8 @@ body.m-home .toast.show{transform:translate(-50%,0)}
 .cy-pick:empty{display:none}
 .cy-pick b{color:#fff}
 .cy-pick-btn{flex-shrink:0;background:#00ffb3;border:none;border-radius:6px;color:#000;padding:9px 12px;font-size:9px;font-weight:700;font-family:var(--mono);letter-spacing:.12em;cursor:pointer}
+.gy-pick-btns{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.gy-card .cy-pick{flex-wrap:wrap}
 .cy-pick-btn.off{background:transparent;border:1px solid #2e4a40;color:#9fdcc8}
 .cy-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:9px;font-family:var(--mono);color:#7d8a86;letter-spacing:.06em}
 .cy-legend span{display:inline-flex;align-items:center;gap:5px}
@@ -1054,6 +1094,7 @@ body.m-home .toast.show{transform:translate(-50%,0)}
 .gy-card .cy-nav{border-color:#33401a;color:#d9ec8a}
 .gy-card .cy-pick{background:#11140b;border-color:#232a14}
 .gy-card .cy-pick-btn{background:#d4ff00;color:#000}
+.gy-card .cy-pick-btn.off{background:transparent;border:1px solid #3a4a1a;color:#d9ec8a}
 .gy-card .cy-m-n{color:#eef3d8}
 .cy-d.gy-t{background:#d4ff00}
 .cy-d.gy-r{background:#1f2c3d}
@@ -1213,6 +1254,13 @@ body.m-home .toast.show{transform:translate(-50%,0)}
   <div class="summit-hint">TAP TO CONTINUE</div>
 </div>
 
+<div class="summit-overlay rec-overlay" id="recordOverlay" onclick="closeRecord()">
+  <div class="summit-icon">🏆</div>
+  <div class="summit-title" id="recTitle">NEW RECORD</div>
+  <div class="summit-sub" id="recSub"></div>
+  <div class="summit-hint">TAP TO CONTINUE</div>
+</div>
+
 <div id="homeScreen" aria-label="Your tree. Tap a branch to open it.">
   <div class="home-top">
     <div class="home-mark">GymGO</div>
@@ -1255,6 +1303,7 @@ body.m-home .toast.show{transform:translate(-50%,0)}
     <button class="ns-save" id="nsSave" onclick="saveNoShow()" disabled>WRITE WHAT HAPPENED</button>
     <div class="ns-alt">
       <button class="ns-link" onclick="noShowWentPick(true)">I did go — I forgot to log it</button>
+      <button class="ns-link" onclick="noShowWasRest()">It was a rest day</button>
     </div>
     <div class="ns-went" id="nsWentPick" hidden></div>
     <div class="ns-pattern" id="nsPattern"></div>
@@ -1580,6 +1629,7 @@ function updateEx(dayIdx,exId,fn){
 
 // ── IN-PROGRESS SETS CACHE (localStorage, per-day, today only) ──
 function saveSetsCache(){
+  if(editSess)return; // editing an old session must never overwrite today's work in progress
   try{
     const d=getActiveDay();if(!d)return;
     let c={};try{c=JSON.parse(localStorage.getItem("wt_sets_cache")||"{}")||{};}catch{}
@@ -1677,6 +1727,8 @@ function carryOverSideData(next){
   if(store.restSeeded)next.restSeeded=true;
   if(store.streak&&typeof store.streak==="object")next.streak=store.streak;
   if(store.photoSetCounts&&typeof store.photoSetCounts==="object")next.photoSetCounts=store.photoSetCounts;
+  if(Array.isArray(store.records))next.records=store.records;
+  if(store.rotation&&typeof store.rotation==="object")next.rotation=store.rotation;else delete next.rotation;
   return next;
 }
 function localDateOf(iso){const d=new Date(iso);if(isNaN(d))return td();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
@@ -2146,8 +2198,14 @@ function moveExercise(exId,dir){
 // ── INIT SETS ─────────────────────────────────────────
 function initSets(){
   const d=getActiveDay();if(!d)return;
-  const restored=loadSetsCache(); // restore today's in-progress sets + notes for this day
-  if(!restored){exNotes={};dayNote="";extraSession=false;}
+  if(editSess&&editSess.dayKey===d.key){
+    // Editing a saved session: its own numbers, never today's in-progress cache
+    const r=editSess.row||{};
+    sets=JSON.parse(JSON.stringify(r.sets||{}));exNotes={...(r.notes?.exNotes||{})};dayNote=r.notes?.dayNote||"";extraSession=!!r.notes?.extra;
+  }else{
+    const restored=loadSetsCache(); // restore today's in-progress sets + notes for this day
+    if(!restored){exNotes={};dayNote="";extraSession=false;}
+  }
   (d.exercises||[]).forEach(ex=>{
     if(!sets[ex.id]){
       const w=ex.showWeight&&ex.defaultWeight?ex.defaultWeight:"";
@@ -2431,6 +2489,7 @@ function setsHTML(ex){
   const ss=sets[ex.id]||[],d=getActiveDay(),t=ex.type;
   let h="";
   ss.forEach((s,i)=>{
+    if(i>0)h+=restGapHTML(ex,i);
     h+=`<div class="srow">
     <button class="rmvset" onclick="removeSet('${ex.id}',${i})" ${ss.length<=1?"disabled style='opacity:.2'":""}>×</button>
     <input id="r-${ex.id}-${i}" class="sinp" type="number" inputmode="${t==="cardio"?"decimal":"numeric"}" ${t==="cardio"?'step="any"':""} value="${s.reps}"
@@ -2501,7 +2560,7 @@ function goalProgress(ex){
   const live=(sets[ex.id]||[]).filter(s=>s.reps!==""&&s.reps!=null&&parseFloat(s.reps)>0);
   if(live.length)return goalProgressFromRows(ex.goal,live);
   const d=getActiveDay();
-  const last=d?lastHintCache[d.key+"|"+td()]:null;
+  const last=d?lastSessionFor(d.key,ex.id):null;
   if(last&&latestResetAfter(ex,last.date))return goalProgressFromRows(ex.goal,[]); // bad-form numbers don't fill the ring
   return goalProgressFromRows(ex.goal,last?((last.sets||{})[ex.id]||[]):[]);
 }
@@ -2713,7 +2772,7 @@ function addSlotHTML(afterIdx,always){
 function renderTrack(){
   const d=getActiveDay();if(!d)return;
   const exs=d.exercises||[];
-  let html=`<div id="journeyHost"></div><div class="consist-strip" id="consistStrip"></div><div id="stretchHost"></div>`;
+  let html=`${editBannerHTML()}<div id="journeyHost"></div><div class="consist-strip" id="consistStrip"></div><div id="rotHost"></div><div id="stretchHost"></div>`;
   html+=`<div class="note-with-mic">
     <textarea id="dayNoteInp" class="day-note-inp" placeholder="Session note — energy, sleep, anything worth remembering..." oninput="dayNoteH(this.value)">${esc(dayNote)}</textarea>
     <button class="mic-inline" onclick="toggleVoiceInput(this,(t)=>deliverVoiceText(document.getElementById('dayNoteInp'),t,dayNoteH))">🎤</button>
@@ -2740,10 +2799,12 @@ function renderTrack(){
           <div class="exbadges">
             ${ex.tag?`<span class="extag" style="background:${tc}15;color:${tc};border:1px solid ${tc}28">${esc(ex.tag)}</span>`:`<span class="extag" style="background:#1a1a1a;color:#707070;border:1px solid #222">NO TAG</span>`}
             ${caution?'<span class="rx-badge caution">⚠ CAUTION</span>':""}
+            ${ex.support?'<span class="sup-badge">SUPPORT</span>':""}
             ${ex.type==="timed"?'<span class="extimed">TIMED · SEC</span>':ex.type==="cardio"?'<span class="extimed">CARDIO · KM + MIN</span>':""}
           </div>
           <div class="exname${!ex.name?" blank":""}">${esc(ex.name)||"Unnamed — tap Edit to name"}</div>
           ${ex.desc?`<div class="exdesc">${esc(ex.desc)}</div>`:""}
+          ${ex.support?supportLineHTML(ex):""}
           ${restLineHTML(ex,idx===exs.length-1)}
           <div class="lastline" id="last-${ex.id}" style="display:none"></div>
           <div class="todayline" id="tot-${ex.id}" style="display:none" aria-live="polite"></div>
@@ -2773,6 +2834,7 @@ function renderTrack(){
   updAllTodayTotals();
   fetchLastHints();
   renderConsistency();
+  renderRotation();
   renderJourney();
   renderStretches();
 }
@@ -2895,6 +2957,7 @@ async function renderConsistency(){
       <button class="consist-dots consist-dots-btn" onclick="openGymYear()" aria-label="Your gym calendar">${dots}</button>
       <button class="consist-gear" onclick="toggleTargetEdit()">⚙</button>
     </div>
+    <button class="gy-open" onclick="openGymYear()"><span>📅 GYM CALENDAR — every day of the year you went</span><span class="gy-open-go">OPEN ›</span></button>
     <div class="target-edit" id="targetEdit" style="display:none">
       <div class="target-edit-row">
         <span class="target-edit-lbl">SESSIONS PER WEEK</span>
@@ -2922,32 +2985,47 @@ async function renderConsistency(){
       <button class="consist-gear" onclick="openCreatineYear()" aria-label="Your creatine year">📅</button>
     </div>`:""}`;
 }
+// "Last time" is per exercise: the newest session of this day where THAT
+// exercise was actually done — not just the day's newest session, which may
+// have skipped it (that's why some exercises showed no numbers). Counted
+// sessions come first; an extra session is only used if it's the only time.
+function rowsHaveWork(rows){return(rows||[]).some(x=>parseFloat(x?.reps)>0);}
+function hintBefore(){return editSess?editSess.date:td();}
+function lastSessionFor(dayKey,exId){
+  const list=lastHintCache[dayKey+"|"+td()];if(!Array.isArray(list))return null;
+  const before=hintBefore();
+  const has=r=>r.date<before&&rowsHaveWork((r.sets||{})[exId]);
+  return list.find(r=>!isExtra(r)&&has(r))||list.find(has)||null;
+}
 async function fetchLastHints(){
   const d=getActiveDay();if(!d)return;
   const ck=d.key+"|"+td();
   if(!(ck in lastHintCache)){
     const user=await currentUser();if(!user)return;
-    // Last few, not just one: an "extra" session isn't a reference point
-    const{data,error}=await sb.from("workout_sessions").select("date,sets,notes").eq("user_id",user.id).eq("day_key",d.key).lt("date",td()).order("date",{ascending:false}).limit(8);
-    lastHintCache[ck]=error?null:((data||[]).find(r=>!isExtra(r))||null);
+    const{data,error}=await sb.from("workout_sessions").select("date,sets,notes").eq("user_id",user.id).eq("day_key",d.key).lt("date",td()).order("date",{ascending:false}).limit(80);
+    lastHintCache[ck]=error?null:(data||[]);
   }
-  const last=lastHintCache[ck];if(!last)return;
+  if(!lastHintCache[ck])return;
   const cur=getActiveDay();if(!cur||cur.key!==d.key)return; // user switched day while fetching
   (cur.exercises||[]).forEach(ex=>{
     const el=document.getElementById(`last-${ex.id}`);if(!el)return;
+    const last=lastSessionFor(d.key,ex.id);
+    if(!last){delete lastTotals[d.key+"|"+ex.id];el.style.display="none";paintRestGaps(ex);return;}
     const es=(last.sets||{})[ex.id]||[];
     const reps=es.map(x=>x.reps).filter(v=>v!==""&&v!=null&&parseFloat(v)>0);
-    if(!reps.length)return;
     const ws=[...new Set(es.map(x=>x.weight).filter(v=>v!==""&&v!=null))];
     const note=last.notes?.exNotes?.[ex.id];
     const body=ex.type==="cardio"?cardioLine(es):reps.join(" · ");
     const tot=setTotal(es),fr=latestResetAfter(ex,last.date);
-    if(fr)delete lastTotals[d.key+"|"+ex.id];else lastTotals[d.key+"|"+ex.id]=tot;
+    const rests=restsText(es);
+    const when=`LAST ${relTime(last.date).toUpperCase()}${isExtra(last)?" (EXTRA)":""}`;
+    if(fr||ex.support)delete lastTotals[d.key+"|"+ex.id];else lastTotals[d.key+"|"+ex.id]=tot;
     el.innerHTML=fr
-      ?`LAST ${relTime(last.date).toUpperCase()} — ${body}${ws.length?` @ ${ws.join("/")}kg`:""} <span class="frpre">· BEFORE FORM RESET</span><br><span class="frlast">FORM RESET ${relTime(fr.date).toUpperCase()} — NEW BASELINE${fr.note?`: ${esc(fr.note)}`:""}</span>`
-      :`LAST ${relTime(last.date).toUpperCase()} — ${body}${ws.length?` @ ${ws.join("/")}kg`:""}${reps.length>1?` <span class="lasttot">= ${fmtTotal(ex,tot)}</span>`:""}${note?`<br><span style="color:#8c8c8c;font-style:italic">"${esc(note)}"</span>`:""}`;
+      ?`${when} — ${body}${ws.length?` @ ${ws.join("/")}kg`:""} <span class="frpre">· BEFORE FORM RESET</span><br><span class="frlast">FORM RESET ${relTime(fr.date).toUpperCase()} — NEW BASELINE${fr.note?`: ${esc(fr.note)}`:""}</span>`
+      :`${when} — ${body}${ws.length?` @ ${ws.join("/")}kg`:""}${reps.length>1&&!ex.support?` <span class="lasttot">= ${fmtTotal(ex,tot)}</span>`:""}${rests?`<br><span class="lastrest">⏱ RESTED ${rests}</span>`:""}${note?`<br><span style="color:#8c8c8c;font-style:italic">"${esc(note)}"</span>`:""}`;
     el.style.display="block";
     updTodayTotal(ex.id);
+    paintRestGaps(ex);
   });
   updateAllGoalRings(); // rings can only know last-session progress once this has loaded
 }
@@ -3050,6 +3128,13 @@ function renderEdit(){
           ${curType==="cardio"?`<button class="type-btn on" onclick="setExType('${ex.id}','cardio')">CARDIO (KM)</button>`:""}
         </div>
         ${curType==="cardio"?`<div class="dep-hint" style="margin:-4px 0 10px">Cardio has its own branch now — tap Cardio on the tree. This older cardio exercise still works here so none of its history is lost; switch it to REPS or TIMED, or move it to storage, when you're ready.</div>`:""}
+        <div class="edit-section-lbl">KIND</div>
+        <div class="edit-row">
+          <button class="type-btn${!ex.support?" on":""}" onclick="setSupport('${ex.id}',false)">MAIN — BEAT LAST TIME</button>
+          <button class="type-btn${ex.support?" on":""}" onclick="setSupport('${ex.id}',true)">SUPPORT</button>
+        </div>
+        ${ex.support?`<div class="dep-hint" style="margin:-4px 0 8px">Support work (negatives, holds, raises) isn't about beating last week. Go as slow as you can and suffer through every rep. When it gets too easy, add weight (KG field below). Your progress shows on the main exercise.</div>
+        <div class="edit-row"><span class="rest-lbl">SUPPORTS</span><select class="edit-inp sup-sel" onchange="updateExField('${ex.id}','supports',this.value)">${supportOptionsHTML(ex)}</select></div>`:""}
         <div class="edit-section-lbl">SETS</div>
         <div class="edit-row">
           <button class="type-btn" onclick="bumpSets('${ex.id}',-1)">−</button>
@@ -3184,6 +3269,7 @@ async function renderHistory(){
       const n=(logPhotos.byEx[ex.id]||[]).length;
       return`<button class="lp-chip${n?" has":""}" onclick="openPhotoSheet('${ex.id}')">📷 ${esc(ex.name)||"Exercise"}${n?` <b>${n}</b>`:""}</button>`;
     }).join("");
+    html+=recordsCardHTML();
     html+=`<div class="log-photos"><div class="log-photos-lbl">FORM PHOTOS — tap an exercise to view or add</div><div class="log-photo-chips">${chips}</div></div>`;
   }
   if(!h.length)html+=`<div class="empty"><div class="eicon">📋</div><div class="etext">No sessions logged yet.</div><div class="esub">Save a session to see it here.</div></div>`;
@@ -3204,7 +3290,7 @@ async function renderHistory(){
       const nid=`n-${d.key}-${s.dt}-${ex.id}`.replace(/[^a-zA-Z0-9_-]/g,"");
       const setsTxt=(ex.type==="cardio"?cardioLine(es):vals.join(" · "))+(vals.length>1?` <span class="hextot">= ${fmtTotal(ex,setTotal(es))}</span>`:"");
       rows+=`<div class="hexrow" style="flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between;align-items:center"><div class="hexname">${esc(ex.name)||"Exercise"}</div>
-        <div class="hexr"><div class="hexsets">${setsTxt}${ws.length?`<span class="hexkg"> @ ${ws.join("/")}kg</span>`:""}${as.length?`<span class="hexassist"> · assist ${as.join("/")}</span>`:""}</div>${vals.length?`<div class="hexavg" style="color:${extra?"#8e8e8e":d.color}">${avg(vals).toFixed(1)}</div>`:""}</div></div>
+        <div class="hexr"><div class="hexsets">${setsTxt}${ws.length?`<span class="hexkg"> @ ${ws.join("/")}kg</span>`:""}${as.length?`<span class="hexassist"> · assist ${as.join("/")}</span>`:""}${restsText(es)?`<div class="hexrest">⏱ rested ${restsText(es)}</div>`:""}</div>${vals.length?`<div class="hexavg" style="color:${extra?"#8e8e8e":d.color}">${avg(vals).toFixed(1)}</div>`:""}</div></div>
         ${thumbs.length?`<div class="hex-thumbs">${thumbs.map(p=>mediaThumbHTML(p,p.signed,"hex-thumb",`Form ${mediaWord(p.path)}`,getPhotoNotes()[p.id]?.set,formStage(p.exercise_id,p.localDate))).join("")}</div>${thumbs.map(p=>getPhotoNotes()[p.id]?.note?.trim()).filter(Boolean).map(t=>`<div class="hex-pnote">📝 ${esc(t.length>160?t.slice(0,160)+"…":t)}</div>`).join("")}`:""}
         ${note?`<button class="note-toggle" onclick="toggleNote('${nid}',this)">💬 SHOW NOTE</button>
         <div class="hist-note" id="${nid}" style="display:none">"${esc(note)}"</div>`:""}</div>`;
@@ -3231,6 +3317,7 @@ async function renderHistory(){
       <div class="hcard-body" id="body-${sk}" style="display:${open?"block":"none"}">
         ${dayNoteTxt?`<div class="hist-daynote">"${esc(dayNoteTxt)}"</div>`:""}
         ${rows}
+        <button class="extra-btn edit-sess-btn" onclick="editSession('${sk}')">✏️ EDIT THIS SESSION</button>
         <button class="extra-btn${extra?" on":""}" onclick="toggleSessionExtra('${sk}',${!extra})">${extra?"✓ COUNT THIS SESSION":"⚑ MARK AS EXTRA — DON'T COUNT IT"}</button>
         <button class="delbtn" onclick="document.getElementById('cd-${sk}').style.display='block'">🗑 DELETE SESSION</button>
         <div class="confirmdel" id="cd-${sk}" style="display:none">
@@ -3439,7 +3526,7 @@ async function doDelete(k){
     // a deleted session kept showing as "trained" until a full reload.
     consistCache=null;
     lastHintCache={};
-    journeySessions=null;
+    journeySessions=null;rotCache=null;
     renderHistory();
     renderConsistency();
   }
@@ -3511,10 +3598,13 @@ async function saveSession(){
     const saveDate=caliSaveDate&&caliSaveDate<td()?caliSaveDate:td();
     const{data:existing}=await sb.from("workout_sessions").select("id").eq("user_id",user.id).eq("day_key",d.key).eq("date",saveDate).maybeSingle();
     // Saving again today updates today's session, as always. A past day that
-    // already has a saved session is only replaced if you say so.
-    if(existing&&saveDate!==td()&&!confirm(`You already saved ${d.label} on ${fmtDay(saveDate)}.
+    // already has a saved session is only replaced if you say so — unless it's
+    // the very session you opened with ✏️ EDIT.
+    const editingThis=!!(editSess&&editSess.dayKey===d.key&&editSess.date===saveDate);
+    if(existing&&saveDate!==td()&&!editingThis&&!confirm(`You already saved ${d.label} on ${fmtDay(saveDate)}.
 
 Replace it with this one?`)){updSave();return;}
+    const savedSets=JSON.parse(JSON.stringify(sets));
     let error;
     if(existing){
       ({error}=await sb.from("workout_sessions").update({sets:sets,score:sc||null,notes:notesPayload}).eq("id",existing.id));
@@ -3522,12 +3612,22 @@ Replace it with this one?`)){updSave();return;}
       ({error}=await sb.from("workout_sessions").insert({user_id:user.id,day_key:d.key,date:saveDate,sets:sets,score:sc||null,notes:notesPayload}));
     }
     if(error){console.error(error);b.textContent="⚠ SAVE FAILED";b.style.color="#ff6030";b.style.border="1px solid #ff6030";setTimeout(()=>updSave(),2500);}
+    else if(editSess){
+      // Edited an old session: back to today's own sets (kept in the cache all along)
+      editSess=null;consistCache=null;lastHintCache={};journeySessions=null;rotCache=null;
+      sets={};caliSaveDate=null;saved=false;initSets();
+      if(view==="track")renderTrack();
+      updScore();updSave();
+      showToast(`${d.label} on ${fmtDay(saveDate)} updated`);
+      checkRecords(d,saveDate,savedSets);
+    }
     else{
-      saved=true;updSave();clearSetsCache(d.key);consistCache=null;lastHintCache={};journeySessions=null;renderConsistency();
+      saved=true;updSave();clearSetsCache(d.key);consistCache=null;lastHintCache={};journeySessions=null;rotCache=null;renderConsistency();
       resetTrackState(d);updSave(); // chip + hint back to "counts" for the next session
       if(view==="track")renderTrack();
       showToast(saveDate===td()?"Session saved":`Saved for ${fmtDay(saveDate)}`,"🌳 TREE",requestHome);
       caliSaveDate=null;syncCaliDateChip();
+      checkRecords(d,saveDate,savedSets);
     }
   }finally{saveBusy=false;}
 }
@@ -3537,7 +3637,7 @@ function updSave(){
   const chip=document.getElementById("extraChip"),hint=document.getElementById("extraHint");
   if(chip){chip.classList.toggle("on",extraSession);chip.textContent=extraSession?"⚑ EXTRA":"○ EXTRA";}
   if(hint)hint.style.display=extraSession?"block":"none";
-  b.textContent=saved?"✓  SAVED":`SAVE ${d.label.toUpperCase()}${extraSession?" — EXTRA":""}`;
+  b.textContent=saved?"✓  SAVED":editSess?`SAVE CHANGES · ${fmtShort(editSess.date).toUpperCase()}`:`SAVE ${d.label.toUpperCase()}${extraSession?" — EXTRA":""}`;
   const col=d.color;
   b.style.background=saved?"#131313":col;
   b.style.color=saved?"#444":"#000";
@@ -3660,6 +3760,7 @@ async function buildCoachContext(){
       exercise_id:ex.id,name:ex.name,tag:ex.tag,type:ex.type,sets:ex.sets,
       defaultWeight:ex.defaultWeight||null,assistLevelTracked:!!ex.showAssist,desc:ex.desc||"",
       unit:unitOf(ex),
+      ...(ex.support?{supportExercise:true,supportsMainExercise:ex.supports||null,supportNote:"support work: no beating last week, no records — the goal is slow, hard, quality reps, adding weight when it gets easy; progress is judged on the main exercise"}:{}),
       restBetweenSetsSec:normRest(ex.restSets),restBeforeNextSec:normRest(ex.restNext),
       formResets:(ex.formResets||[]).map(r=>({date:r.date,note:r.note||""})),
       restriction:(r=>r?{level:r.level,until:r.until||null,daysLeft:r.until?daysUntil(r.until):null,note:r.note||""}:null)(activeRestriction(ex)),
@@ -3725,7 +3826,11 @@ async function buildCoachContext(){
   const js=journeyStats();
   const journey=js?{startedOn:js.start,daysIn:js.days,week:js.week,sessionsSinceStart:await fetchJourneySessions()}:null;
   const stretches=getStretches().map(s=>({stretch_id:s.id,name:s.name||"(unnamed — photo only)",note:s.note||"",photos:(s.photos||[]).length}));
-  return{today:td(),journey,stretches,routine,recentSessions,consistency,savedVersionLabels,storage,formPhotoNotes,
+  const rotRows=await fetchRotation().catch(()=>null),rotSt=rotRows&&rotationState(rotRows);
+  const rotation=rotSt?{note:"The user has no fixed weekdays. Counted days run as one rotation in routine order; each session ticks its day off, and the next session should be the first day not done yet this cycle — even after a short week. Recommend the up-next day, never restarting from day one.",
+    order:rotSt.order.map(k=>dayNameByKey[k]||k),doneThisCycle:[...rotSt.done].map(k=>dayNameByKey[k]||k),upNext:dayNameByKey[rotSt.next]||rotSt.next}:null;
+  const records=getRecords().slice(0,15).map(r=>({date:r.date,exercise:r.name,bestSingleSet:r.value,unit:r.unit,previousBest:r.prev}));
+  return{today:td(),journey,stretches,routine,recentSessions,consistency,rotation,records,savedVersionLabels,storage,formPhotoNotes,
     profile:(coachProfile.about||"").trim()||null,
     memorySummary:(coachProfile.summary||"").trim()||null};
 }
@@ -3807,6 +3912,8 @@ function normalizeExercise(raw,keepId){
     restSets:normRest(raw?.restSets),
     restNext:normRest(raw?.restNext),
     formResets:normFormResets(raw?.formResets),
+    support:!!raw?.support,
+    supports:typeof raw?.supports==="string"?raw.supports:"",
     // Goals and climbed milestones must survive AI edits — before this they
     // were silently dropped on every replace_exercise.
     goal:normalizeGoal(raw?.goal),
@@ -4648,7 +4755,8 @@ function dtabHTML(d,i){
   const ext=!dayCounts(d);
   const on=aDay===i;
   const style=on?`background:${d.color};border-color:${d.color};color:#000`:"";
-  return`<button class="dtab${on?" on":""}${ext?" ext":""}" style="${style}" onclick="setDay(${i})">${d.emoji} ${esc(d.label)}</button>`;
+  const nx=!ext&&rotNextKey()===d.key;
+  return`<button class="dtab${on?" on":""}${ext?" ext":""}" style="${style}" onclick="setDay(${i})">${d.emoji} ${esc(d.label)}${nx?`<span class="dtab-next">NEXT</span>`:""}</button>`;
 }
 function renderTabs(){
   const days=getDays();
@@ -4662,7 +4770,8 @@ function renderTabs(){
   document.getElementById("dayTabs").innerHTML=html;
 }
 
-function setDay(i){
+function setDay(i,keepEdit){
+  if(!keepEdit)editSess=null; // picking another day leaves session editing
   aDay=i;saved=false;editMode=false;sets={};caliSaveDate=null;
   const days=getDays();
   try{localStorage.setItem("wt_active_day",days[i]?.key||"");}catch{}
@@ -4823,6 +4932,9 @@ async function showApp(){
     const idx=days.findIndex(d=>d.key===savedKey);
     if(idx>=0)startIdx=idx;
   }catch{}
+  // Open on the day that's up next in the rotation
+  const rot=await fetchRotation().catch(()=>null),rst=rot&&rotationState(rot);
+  if(rst){const i=days.findIndex(d=>d.key===rst.next);if(i>=0)startIdx=i;}
   aDay=startIdx;
   renderTabs();setDay(startIdx);
   bootHome();
@@ -4857,7 +4969,7 @@ function resetAllUserState(){
   photoMeta={};storageOpen=false;hideToast();
   journeySessions=null;journeyEditOpen=false;stretchUrls={};stretchUploadId=null;
   homeCounts=null;homeRenderSeq++;navBusy=false;closeHomeMenu();
-  caliSaveDate=null;tagSheetExId=null;
+  caliSaveDate=null;tagSheetExId=null;editSess=null;rotCache=null;
   runsCache=null;runsMissing=false;cardioNeedsUpdate=false;runTab="run";runStageEdit=false;runEditId=null;runGraphMetric="min";runGraphKind="all";
   runArmed=false;clearTimeout(runArmTimer);
   cjEditOpen=false;
@@ -4869,7 +4981,7 @@ function resetAllUserState(){
   cyDates=null;cyFirst=undefined;cySel=null;cySeq++;
   ["treeHost","leafFx"].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML="";});
   setMode("home");
-  ["goalOverlay","summitOverlay","photoOverlay","profileOverlay","photoViewer","quickPhotoOverlay","tagOverlay","runMtnOverlay","installOverlay","noShowOverlay","creatineYearOverlay","streakOverlay","gymYearOverlay"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove("show");});
+  ["goalOverlay","summitOverlay","photoOverlay","profileOverlay","photoViewer","quickPhotoOverlay","tagOverlay","runMtnOverlay","installOverlay","noShowOverlay","creatineYearOverlay","streakOverlay","gymYearOverlay","recordOverlay"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove("show");});
   showCoachBar(false);applyHeaderMode("track");const ci=document.getElementById("coachInp");if(ci)ci.value="";
 
   try{
@@ -6273,7 +6385,7 @@ async function importBackup(input){
     const next=JSON.parse(JSON.stringify(config));
     // Keep everything you have now; only fill in side data you don't have yet
     const empty=v=>v==null||(Array.isArray(v)?!v.length:typeof v==="object"?!Object.keys(v).length:false);
-    const side={archive:store.archive,restrictions:store.restrictions,photoNotes:store.photoNotes,stretches:store.stretches,journey:store.journey,running:(store.running&&((store.running.stages||[]).length||(store.running.kinds||[]).length||(store.running.mountains||[]).length))?store.running:null,cardioJourney:store.cardioJourney,customTags:store.customTags,noShows:store.noShows,restSeeded:store.restSeeded,weekMode:store.weekMode,streak:store.streak,photoSetCounts:store.photoSetCounts,weeklyTarget:store.weeklyTarget,trackCreatine:store.trackCreatine};
+    const side={archive:store.archive,restrictions:store.restrictions,photoNotes:store.photoNotes,stretches:store.stretches,journey:store.journey,running:(store.running&&((store.running.stages||[]).length||(store.running.kinds||[]).length||(store.running.mountains||[]).length))?store.running:null,cardioJourney:store.cardioJourney,customTags:store.customTags,noShows:store.noShows,restSeeded:store.restSeeded,weekMode:store.weekMode,streak:store.streak,photoSetCounts:store.photoSetCounts,weeklyTarget:store.weeklyTarget,trackCreatine:store.trackCreatine,records:store.records,rotation:store.rotation};
     Object.entries(side).forEach(([k,v])=>{if(!empty(v))next[k]=v;});
     store=next;pruneArchive();
     saveStore(store);flushConfig();
@@ -6308,7 +6420,7 @@ async function importBackup(input){
     console.error(e);
     alert(`Import stopped part-way: ${e.message||"connection problem"}.\nAdded so far: ${addedS} workouts, ${addedR} cardio sessions. Running it again is safe — it skips what's already there.`);
   }
-  consistCache=null;lastHintCache={};journeySessions=null;runsCache=null;
+  consistCache=null;lastHintCache={};journeySessions=null;runsCache=null;rotCache=null;
   if(replaced){aDay=0;renderTabs();setDay(0);}
   if(appMode==="home")refreshHomeCounts(homeRenderSeq);else if(appMode==="run")renderRunApp();else if(view==="history")renderHistory();
   showToast(`Imported ${addedS} workout${addedS!==1?"s":""}, ${addedR} cardio session${addedR!==1?"s":""}${addedM?`, ${addedM} mountain${addedM!==1?"s":""}`:""}${replaced?" and your routine":""}`);
@@ -6406,6 +6518,36 @@ function deleteTag(i){
 // Workouts save for today. The chip by SAVE lets you pick an earlier day when
 // you forgot to log one; it turns amber so a past date is never a surprise.
 let caliSaveDate=null; // null = today
+// ── EDIT A SAVED SESSION ──────────────────────────────
+// ✏️ in the LOG loads a saved session into TRACK (its sets, rests, notes),
+// dated to its own day; SAVE CHANGES writes it back over itself. Today's
+// in-progress sets stay untouched in the cache and come back afterwards.
+let editSess=null; // {dayKey,date,row}
+async function editSession(k){
+  const date=k.slice(-10),day_key=k.slice(3,k.length-11);
+  const idx=getDays().findIndex(d=>d.key===day_key);if(idx<0)return;
+  const user=await currentUser();if(!user)return;
+  const{data:row,error}=await sb.from("workout_sessions").select("sets,notes").eq("user_id",user.id).eq("day_key",day_key).eq("date",date).maybeSingle();
+  if(error||!row){alert("Couldn't open that session. Check connection.");return;}
+  editSess={dayKey:day_key,date,row};
+  if(view!=="track")setView("track");
+  setDay(idx,true);
+  caliSaveDate=date<td()?date:null;
+  updSave();window.scrollTo(0,0);
+  showToast(`Editing ${fmtDay(date)} — change anything, then SAVE CHANGES`);
+}
+function cancelEditSession(){
+  if(!editSess)return;
+  editSess=null;sets={};caliSaveDate=null;saved=false;
+  initSets();
+  if(view==="track"&&!editMode)renderTrack();
+  updScore();updSave();
+}
+function editBannerHTML(){
+  if(!editSess)return"";
+  const d=getActiveDay();
+  return`<div class="edit-sess"><span>✏️ EDITING ${esc((d?.label||"").toUpperCase())} · ${esc(fmtDay(editSess.date).toUpperCase())}</span><button onclick="cancelEditSession()">CANCEL</button></div>`;
+}
 function setCaliSaveDate(v){caliSaveDate=(!v||v>=td())?null:v;syncCaliDateChip();updSave();}
 function syncCaliDateChip(){
   const chip=document.getElementById("caliDateChip"),lbl=document.getElementById("caliDateLbl"),inp=document.getElementById("caliDateInp");
@@ -6432,6 +6574,12 @@ function updTodayTotal(exId){
   const d=getActiveDay(),ex=(d?.exercises||[]).find(e=>e.id===exId);if(!ex)return;
   const now=setTotal(sets[exId]);
   if(!(now>0)){el.style.display="none";el.className="todayline";el.dataset.beat="";return;}
+  if(ex.support){
+    // Support work has no number to beat — today's work is the whole point
+    el.innerHTML=`TODAY <b>${fmtTotal(ex,now)}</b> · NO NUMBER TO BEAT — SLOW, HARD, EVERY REP`;
+    el.className="todayline sup";el.style.display="block";el.dataset.beat="";
+    return;
+  }
   const last=lastTotals[d.key+"|"+exId];
   const step=ex.type==="cardio"?0.1:1;
   let tail="",cls="";
@@ -6611,8 +6759,8 @@ function lockInfo(data){
   return{trained:data.sessionDates.has(t),done:wk.done,target:wk.target};
 }
 function lockCardHTML(info){
-  const plan=planOf(td()),trained=!!info&&info.trained,st=streakCount().cur;
-  const tally=info?`${info.done} of ${info.target} ${periodWord()}${st?` · 🔥 ${st} week${st!==1?"s":""}`:""}`:"";
+  const plan=planOf(td()),trained=!!info&&info.trained,st=streakCount().cur,nx=rotNextDay();
+  const tally=info?`${info.done} of ${info.target} ${periodWord()}${st?` · 🔥 ${st} week${st!==1?"s":""}`:""}${nx?` · next up: ${esc(nx.emoji||"")} ${esc(nx.label)}`:""}`:"";
   const cal=`<button class="hl-cal" onclick="openGymYear()" aria-label="Your gym calendar">📅</button>`;
   if(trained)return`<div class="hl-card kept" data-s="kept"><div class="hl-txt"><span class="hl-t">✓ Showed up today</span><span class="hl-s">${tally}</span></div>${cal}</div>`;
   if(plan==="rest")return`<div class="hl-rest" data-s="rest"><span>Rest day</span><button class="hl-link" onclick="unrestToday()">Undo — I'm going</button></div>`;
@@ -6648,7 +6796,7 @@ function paintLock(h,anim){
 async function renderLockCard(anim){
   const seq=++lockSeq;
   paintLock(lockCardHTML(lockInfo(consistCache)),anim);
-  const data=await fetchConsistencyData().catch(()=>null);
+  const[data]=await Promise.all([fetchConsistencyData().catch(()=>null),fetchRotation().catch(()=>null)]);
   if(seq!==lockSeq)return;
   const info=lockInfo(data);
   if(!info)return; // couldn't load — keep the best guess, never accuse
@@ -6708,6 +6856,12 @@ function saveNoShow(){
   getNoShows().log[it.date]={note,at:new Date().toISOString()};
   saveStore(store);flushConfig();
   showToast("Logged.");
+  nextNoShow();
+}
+function noShowWasRest(){
+  const it=nsQueue[nsIdx];if(!it)return;
+  setDayRest(it.date,true);
+  showToast(`${fmtDay(it.date)} marked as a rest day.`);
   nextNoShow();
 }
 function nextNoShow(){nsIdx++;if(nsIdx<nsQueue.length){renderNoShow();return;}closeNoShows();}
@@ -6897,7 +7051,7 @@ function renderGymYear(){
     h+=`<div class="cy-m"><div class="cy-m-h"><span class="cy-m-n">${MN[m]}</span><span class="cy-m-c">${got||""}</span></div><div class="cy-grid">${cells}</div></div>`;
   }
   document.getElementById("gyMonths").innerHTML=h;
-  const log=Object.entries(getNoShows().log).filter(([d])=>d.startsWith(String(y))).sort((a,b)=>b[0].localeCompare(a[0]));
+  const log=Object.entries(getNoShows().log).filter(([d])=>d.startsWith(String(y))&&planOf(d)!=="rest").sort((a,b)=>b[0].localeCompare(a[0]));
   document.getElementById("gyLog").innerHTML=log.length?`<div class="gy-log-h">WHY YOU MISSED · ${log.length}</div>`+log.map(([d,a])=>`<div class="gy-log-row"><span class="gy-log-d">${esc(fmtShort(d).toUpperCase())}</span><span class="gy-log-n">${esc(a.note||NS_LABEL[a.reason]||a.reason||"")}</span></div>`).join(""):"";
   renderGyPick();
 }
@@ -6913,13 +7067,32 @@ function renderGyPick(){
   if(!gySel||!gyData){el.innerHTML="";return;}
   const stt=gyState(gySel),a=getNoShows().log[gySel];
   let txt,btn="";
+  // Any day that wasn't trained can be switched between rest day and not
+  const restBtn=stt==="t"?"":stt==="r"
+    ?`<button class="cy-pick-btn off" onclick="gySetRest(false)">NOT A REST DAY</button>`
+    :`<button class="cy-pick-btn off" onclick="gySetRest(true)">IT WAS A REST DAY</button>`;
   if(stt==="t")txt=`trained ✓ · ${esc(gyData[gySel].join(", "))}`;
   else if(stt==="r")txt="rest day";
   else if(stt==="m")txt=`missed — “${esc(a.note||NS_LABEL[a.reason]||a.reason||"")}”`;
   else if(stt==="mu"){txt="missed — not explained yet";btn=`<button class="cy-pick-btn" onclick="gyExplain()">WRITE WHY</button>`;}
   else if(stt==="l")txt="today · locked in";
   else txt="nothing logged";
-  el.innerHTML=`<span><b>${esc(fmtDay(gySel))}</b> · ${txt}</span>${btn}`;
+  el.innerHTML=`<span><b>${esc(fmtDay(gySel))}</b> · ${txt}</span><span class="gy-pick-btns">${restBtn}${btn}</span>`;
+}
+// Mark any past day (or today) as a rest day, or take the rest day back off it
+function setDayRest(ds,on){
+  const ns=getNoShows();
+  if(on)ns.plan[ds]={state:"rest",at:new Date().toISOString()};
+  else delete ns.plan[ds]; // back to the automatic lock-in (or nothing, before lock-ins began)
+  saveStore(store);flushConfig();
+  renderLockCard(true);checkNoShows(false);
+  if(appMode==="cali"&&view==="track")renderConsistency();
+}
+function gySetRest(on){
+  const ds=gySel;if(!ds)return;
+  setDayRest(ds,on);
+  showToast(on?`${fmtDay(ds)} is a rest day now`:`${fmtDay(ds)} is no longer a rest day`);
+  renderGymYear();
 }
 function gyExplain(){const ds=gySel;if(!ds)return;closeGymYear();openNoShows([{date:ds,answer:null}]);}
 
@@ -7149,6 +7322,181 @@ async function seedRestDefaults(){
   store.restSeeded=true;
   saveStore(store);flushConfig();
   if(todo.length)showToast(`Rest targets added to ${todo.length} exercise${todo.length!==1?"s":""} — tune them in Edit, or ask the coach`);
+}
+
+// ── ROTATION ──────────────────────────────────────────
+// No fixed weekdays: your counted days are one cycle in their routine order
+// (the order of the tabs). Each session ticks its day off; once every day is
+// ticked, a new cycle starts. "Up next" is the first day not done yet in this
+// cycle — so a 2-session week just carries on where it stopped (core isn't
+// skipped by starting at push again). The weekly target and calendar are
+// untouched. ↺ START OVER sets store.rotation.start: sessions before it don't count.
+let rotCache=null;
+async function fetchRotation(){
+  if(rotCache)return rotCache;
+  const user=await currentUser();if(!user)return null;
+  const{data,error}=await sb.from("workout_sessions").select("date,day_key,sets").eq("user_id",user.id).order("date",{ascending:false}).limit(150);
+  if(error){console.error(error);return null;}
+  rotCache=(data||[]).filter(r=>Object.values(r.sets||{}).some(rowsHaveWork)).map(r=>({date:r.date,day_key:r.day_key})).reverse();
+  return rotCache;
+}
+function rotationState(rows){
+  const order=getDays().filter(dayCounts).map(d=>d.key);if(order.length<2)return null;
+  const inOrder=new Set(order),start=store.rotation?.start||"";
+  let done=new Set();
+  (rows||[]).forEach(r=>{
+    if(!inOrder.has(r.day_key)||r.date<start)return;
+    done.add(r.day_key);
+    if(order.every(k=>done.has(k)))done=new Set();
+  });
+  return{order,done,next:order.find(k=>!done.has(k))||order[0]};
+}
+function rotNextKey(){const st=rotCache&&rotationState(rotCache);return st?st.next:null;}
+function rotNextDay(){const k=rotNextKey();return k?getDays().find(d=>d.key===k)||null:null;}
+async function renderRotation(){
+  if(!document.getElementById("rotHost"))return;
+  const rows=await fetchRotation().catch(()=>null);
+  const host=document.getElementById("rotHost");if(!host)return;
+  const st=rows&&rotationState(rows);
+  if(!st){host.innerHTML="";return;}
+  const days=getDays();
+  const chips=st.order.map(k=>{
+    const i=days.findIndex(d=>d.key===k),d=days[i];if(!d)return"";
+    const done=st.done.has(k),nx=k===st.next;
+    return`<button class="rot-chip${done?" done":""}${nx?" next":""}" style="${nx?`border-color:${d.color};color:${d.color}`:""}" onclick="setDay(${i})">${done?"✓ ":""}${esc(d.emoji||"")} ${esc(d.label)}${nx?` <b>NEXT</b>`:""}</button>`;
+  }).join("");
+  host.innerHTML=`<div class="rot-card"><div class="rot-top"><span class="rot-l">ROTATION · ${st.done.size} OF ${st.order.length} DONE</span><button class="rot-reset" onclick="restartRotation()">↺ START OVER</button></div>
+    <div class="rot-chips">${chips}</div>
+    <div class="rot-sub">No set days. Just go in order: however the week went, the next day is waiting for you.</div></div>`;
+  renderTabs(); // the NEXT mark on the day tabs
+}
+function restartRotation(){
+  if(!confirm("Start the rotation over from the first day, from today?\n\nYour sessions stay — only the order starts again."))return;
+  store.rotation={start:td()};saveStore(store);flushConfig();
+  renderRotation();renderLockCard();
+}
+
+// ── RECORDS ───────────────────────────────────────────
+// A record = your best ever single set (most reps, or longest hold) on an
+// exercise. Exercises with the same name count as one (Pull-ups on Pull and on
+// Full Body), extra sessions count, numbers from before a form reset don't, and
+// support exercises never set records. The first time you ever do something
+// isn't a record — there's nothing to beat yet. store.records keeps the log:
+// {id,date,name,value,prev,unit,dayKey,at}.
+function getRecords(){if(!Array.isArray(store.records))store.records=[];return store.records;}
+function bestSet(rows){let b=0;(rows||[]).forEach(x=>{const v=parseFloat(x?.reps);if(isFinite(v)&&v>b)b=v;});return b;}
+function recKey(n){return String(n||"").trim().toLowerCase();}
+function fmtRec(v,unit){return unit==="sec"?`${v}s`:`${v} rep${v!==1?"s":""}`;}
+async function checkRecords(day,date,savedSets){
+  try{
+    const exs=(day.exercises||[]).filter(ex=>!ex.support&&ex.type!=="cardio"&&recKey(ex.name));
+    if(!exs.length)return;
+    const user=await currentUser();if(!user)return;
+    const{data,error}=await sb.from("workout_sessions").select("day_key,date,sets").eq("user_id",user.id);
+    if(error){console.error(error);return;}
+    const nameOf={};
+    const add=e=>{if(e&&e.id)nameOf[e.id]=recKey(e.name);};
+    getArchive().forEach(a=>{add(a.ex);(a.day?.exercises||[]).forEach(add);});
+    getDays().forEach(d=>(d.exercises||[]).forEach(add));
+    const recs=getRecords(),fresh=[];
+    exs.forEach(ex=>{
+      const key=recKey(ex.name),unit=unitOf(ex);
+      const had=recs.find(r=>r.date===date&&recKey(r.name)===key);
+      // Re-saving the same day replaces that day's entry
+      store.records=getRecords().filter(r=>!(r.date===date&&recKey(r.name)===key&&r.dayKey===day.key));
+      const now=bestSet(savedSets[ex.id]);if(!(now>0))return;
+      const cut=(ex.formResets||[]).filter(r=>r.date<=td()).map(r=>r.date).sort().pop()||"";
+      if(date<cut)return;
+      let prev=0,any=false;
+      (data||[]).forEach(r=>{
+        if(r.day_key===day.key&&r.date===date)return; // this session itself
+        if(r.date<cut)return;
+        Object.entries(r.sets||{}).forEach(([id,rows])=>{
+          if(nameOf[id]!==key)return;
+          const b=bestSet(rows);if(b>0){any=true;if(b>prev)prev=b;}
+        });
+      });
+      if(!any||!(now>prev))return;
+      const rec={id:uid(),date,name:ex.name,value:now,prev,unit,dayKey:day.key,at:new Date().toISOString()};
+      store.records.push(rec);
+      if(!had||had.value!==now)fresh.push(rec);
+    });
+    store.records.sort((a,b)=>b.date.localeCompare(a.date)||(b.at||"").localeCompare(a.at||""));
+    saveStore(store);flushConfig();
+    if(fresh.length)showRecords(fresh);
+    if(view==="history")renderHistory();
+  }catch(e){console.error(e);}
+}
+function showRecords(list){
+  const o=document.getElementById("recordOverlay");if(!o)return;
+  document.getElementById("recTitle").textContent=list.length>1?`${list.length} NEW RECORDS`:"NEW RECORD";
+  document.getElementById("recSub").innerHTML=list.map(r=>`<b>${esc(r.name)}</b> — ${fmtRec(r.value,r.unit)} in one set<br><span class="rec-was">your best was ${fmtRec(r.prev,r.unit)}</span>`).join("<br><br>");
+  o.classList.add("show");
+  try{if(navigator.vibrate)navigator.vibrate([60,40,60,40,180]);}catch{}
+}
+function closeRecord(){document.getElementById("recordOverlay").classList.remove("show");}
+let recordsOpen=false;
+function toggleRecords(){recordsOpen=!recordsOpen;const b=document.getElementById("recBody"),c=document.getElementById("recChev");if(b)b.hidden=!recordsOpen;if(c)c.textContent=recordsOpen?"▴":"▾";}
+function recordsCardHTML(){
+  const recs=getRecords();if(!recs.length)return"";
+  return`<div class="rec-card"><button class="rec-head" onclick="toggleRecords()"><span>🏆 RECORDS · ${recs.length}</span><span id="recChev">${recordsOpen?"▴":"▾"}</span></button>
+    <div id="recBody"${recordsOpen?"":" hidden"}>${recs.slice(0,60).map(r=>`<div class="rec-row"><span class="rec-d">${esc(fmtShort(r.date).toUpperCase())}</span><span class="rec-n">${esc(r.name)}</span><span class="rec-v">${fmtRec(r.value,r.unit)}<small> was ${r.prev}</small></span></div>`).join("")}</div></div>`;
+}
+
+// ── SUPPORT EXERCISES ─────────────────────────────────
+// ex.support: a support exercise (pull-up negatives, L-sit raises…) is there to
+// build the main one, so it has no "beat last time" and never sets records.
+// ex.supports: the name of the main exercise it builds, where progress is measured.
+function supportLineHTML(ex){
+  const m=String(ex.supports||"").trim();
+  return`<div class="supline">SUPPORT WORK · as slow as you can, make it hurt. Too easy? Add weight.${m?` Progress shows on <b>${esc(m)}</b>.`:""}</div>`;
+}
+function supportOptionsHTML(ex){
+  const own=String(ex.name||"").trim().toLowerCase(),seen=new Set(),names=[];
+  getDays().forEach(d=>(d.exercises||[]).forEach(e=>{const n=String(e.name||"").trim(),k=n.toLowerCase();if(!n||k===own||e.support||seen.has(k))return;seen.add(k);names.push(n);}));
+  const cur=String(ex.supports||"");
+  if(cur&&!seen.has(cur.toLowerCase()))names.unshift(cur);
+  return`<option value=""${!cur?" selected":""}>— pick the main exercise —</option>`+names.map(n=>`<option value="${esc(n)}"${n===cur?" selected":""}>${esc(n)}</option>`).join("");
+}
+function setSupport(exId,on){
+  updateExField(exId,"support",!!on);
+  if(!on)updateExField(exId,"supports","");
+  renderEdit();
+}
+
+// ── REST TAKEN (per set) ──────────────────────────────
+// Between two sets sits a small chip: the rest you actually took before the
+// next set, set with − / + in 15s steps. It's saved with the set (rows[i].rest
+// = rest taken before set i+1), and next time the chip shows what you rested
+// last time, so you know where you stand.
+function restsText(rows){
+  const out=[];(rows||[]).forEach((r,i)=>{if(i>0){const v=normRest(r?.rest);if(v!=null)out.push(fmtRest(v));}});
+  return out.join(" · ");
+}
+function lastRestFor(ex,i){
+  const d=getActiveDay();const last=d?lastSessionFor(d.key,ex.id):null;
+  return last?normRest(((last.sets||{})[ex.id]||[])[i]?.rest):null;
+}
+function restGapInner(ex,i){
+  const v=normRest(sets[ex.id]?.[i]?.rest),lr=lastRestFor(ex,i);
+  const lastTxt=lr!=null?`<span class="rg-last">LAST ${fmtRest(lr)}</span>`:"";
+  if(v==null)return`<button class="rg-add" onclick="bumpSetRest('${ex.id}',${i},0)">⏱ + REST TAKEN</button>${lastTxt}`;
+  return`<button class="rg-pm" onclick="bumpSetRest('${ex.id}',${i},-15)" aria-label="15 seconds less rest">−</button><span class="rg-val">⏱ ${v===0?"NO REST":`${fmtRest(v)} REST`}</span><button class="rg-pm" onclick="bumpSetRest('${ex.id}',${i},15)" aria-label="15 seconds more rest">+</button>${lastTxt}`;
+}
+function restGapHTML(ex,i){return`<div class="restgap" id="rg-${ex.id}-${i}">${restGapInner(ex,i)}</div>`;}
+function paintRestGaps(ex){
+  (sets[ex.id]||[]).forEach((_,i)=>{if(!i)return;const el=document.getElementById(`rg-${ex.id}-${i}`);if(el)el.innerHTML=restGapInner(ex,i);});
+}
+// From nothing, the first tap starts at what you rested last time (or the target); below 0 clears it
+function bumpSetRest(id,i,d){
+  const r=sets[id]?.[i];if(!r)return;
+  const ex=(getActiveDay()?.exercises||[]).find(e=>e.id===id);if(!ex)return;
+  const cur=normRest(r.rest);let next;
+  if(cur==null){next=lastRestFor(ex,i)??normRest(ex.restSets)??restDefaultFor(ex).restSets;}
+  else{next=cur+d;next=next<0?null:Math.min(REST_MAX,next);}
+  if(next==null)delete r.rest;else r.rest=next;
+  saved=false;updSave();saveSetsCache();
+  const el=document.getElementById(`rg-${id}-${i}`);if(el)el.innerHTML=restGapInner(ex,i);
 }
 
 // ── PHOTO SETS ────────────────────────────────────────
