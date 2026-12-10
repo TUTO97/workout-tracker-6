@@ -5159,8 +5159,9 @@ function treeGeometry(data){
     branches:{},list:[]
   };
   const on=treeBranches(data),ang=branchAngles(on.length);
-  // A branch is one or more limbs. A lone branch grows BOTH limbs of the old
-  // two-branch shape, so the crown stays full and even on both sides.
+  // Every branch is a list of curved segments: {p, w:[base,tip width],
+  // a:[grow start, grow length, mask width] for the intro, leaf: where leaves
+  // start along it (null = no leaves)}.
   const limbAt=(angle,gr)=>{
     const r=angle*Math.PI/180,d={x:Math.cos(r),y:Math.sin(r)},len=196*gr,out=d.x<0?-1:1;
     const main=[S.x+out*2,S.y,S.x+d.x*len*.3,S.y+d.y*len*.12,S.x+d.x*len*.72,S.y+d.y*len*.6,S.x+d.x*len,S.y+d.y*len];
@@ -5169,29 +5170,63 @@ function treeGeometry(data){
     const outer2=subBranch(outer,.55,angle+(d.x<0?6:-6),46*gr);   // second-order, fills the crown
     const inner2=subBranch(inner,.5,angle+(d.x<0?-14:14),42*gr);
     const twig=subBranch(main,.86,angle+(d.x<0?20:-20),26*gr);
-    return{main,outer,inner,outer2,inner2,twig,tips:[bz(main,1),bz(outer,1),bz(inner,1),bz(outer2,1),bz(inner2,1)]};
+    return{segs:[
+      {p:main,w:[12.5,1.6],a:[.2,.34,22],leaf:.34},{p:outer,w:[5.6,.8],a:[.36,.24,12],leaf:.2},{p:inner,w:[5,.8],a:[.42,.22,12],leaf:.2},
+      {p:outer2,w:[2.4,.5],a:[.5,.16,8],leaf:.15},{p:inner2,w:[2.2,.5],a:[.52,.15,8],leaf:.15},{p:twig,w:[1.8,.4],a:[.5,.14,6],leaf:null}],
+      tips:[bz(main,1),bz(outer,1),bz(inner,1),bz(outer2,1),bz(inner2,1)]};
+  };
+  // A lone branch IS the tree: the trunk carries on up as a stem, with side
+  // branches alternating left and right — long and spreading low down, short
+  // and upright near the top — each with its own smaller branches. A fixed
+  // seed, so the same tree every time.
+  const crownTree=gr=>{
+    const R=seededRandom(17),segs=[],tips=[];
+    const H=158*gr,top={x:S.x+3,y:S.y-H};
+    const stem=[S.x,S.y+2,S.x-6,S.y-H*.3,S.x+8,S.y-H*.66,top.x,top.y];
+    segs.push({p:stem,w:[13,1.8],a:[.22,.36,24],leaf:.62});tips.push(bz(stem,1));
+    const lv=[.14,.24,.34,.44,.53,.62,.71,.79,.87];
+    lv.forEach((t,i)=>{
+      const side=i%2?1:-1,f=i/(lv.length-1); // f: 0 lowest … 1 highest
+      const spread=70-46*f+(R()-.5)*10;      // degrees away from straight up
+      const angle=-90+side*spread,L=(124-78*f)*gr*(.92+R()*.16);
+      const br=subBranch(stem,t,angle,L);
+      const gs=.3+f*.2;
+      segs.push({p:br,w:[5.6-3*f,.7],a:[gs,.22,12],leaf:.25});tips.push(bz(br,1));
+      const up=subBranch(br,.42+R()*.1,angle-side*(26+R()*10),L*(.48+R()*.1));
+      segs.push({p:up,w:[3.2-1.4*f,.5],a:[gs+.12,.16,8],leaf:.15});tips.push(bz(up,1));
+      const outB=subBranch(br,.66+R()*.1,angle+side*(16+R()*10),L*(.36+R()*.08));
+      segs.push({p:outB,w:[2.4-1*f,.45],a:[gs+.16,.14,7],leaf:.15});tips.push(bz(outB,1));
+      if(f<.75){const tw=subBranch(up,.6,angle-side*8,L*.22);segs.push({p:tw,w:[1.4,.4],a:[gs+.22,.1,5],leaf:.2});tips.push(bz(tw,1));}
+    });
+    return{segs,tips};
   };
   on.forEach((b0,i)=>{
     const b={...b0,angle:ang[i]};g.list.push(b);
     const n=data&&data[b.id]?data[b.id].length:0,gr=.86+.14*Math.min(1,n/60);
-    const limbs=(on.length===1?[-128,-52]:[b.angle]).map(a=>limbAt(a,gr));
-    const tips=limbs.flatMap(l=>l.tips),cx=tips.reduce((a,q)=>a+q.x,0)/tips.length;
-    g.branches[b.id]={limbs,tips,wide:limbs.length>1,
-      crown:{x:cx,y:tips.reduce((a,q)=>a+q.y,0)/tips.length+18},
-      label:{x:Math.max(68,Math.min(292,cx)),y:Math.min(...tips.map(q=>q.y))-42}};
+    const wide=on.length===1;
+    const shape=wide?crownTree(gr):limbAt(b.angle,gr);
+    const tips=shape.tips,cx=tips.reduce((a,q)=>a+q.x,0)/tips.length;
+    g.branches[b.id]={segs:shape.segs,tips,wide,
+      crown:{x:cx,y:tips.reduce((a,q)=>a+q.y,0)/tips.length+(wide?0:18)},
+      label:{x:Math.max(68,Math.min(292,cx)),y:Math.max(128,Math.min(...tips.map(q=>q.y))-(wide?36:42))}};
   });
+  g.solo=on.length===1;
   return g;
 }
-// Leaf slots spread over the whole crown, filled inner → outer, alternating sides
+// Small seeded random generator (mulberry32): same seed, same tree
+function seededRandom(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// Leaf slots along every leafy segment. Two branches: filled inner → outer,
+// alternating sides. The lone-branch tree: shuffled (seeded), so leaves land
+// at random all over the crown instead of filling one place first.
 function leafSlots(br){
-  const segs=br.limbs.flatMap(l=>[{p:l.main,t0:.34},{p:l.outer,t0:.2},{p:l.inner,t0:.2},{p:l.outer2,t0:.15},{p:l.inner2,t0:.15}]);
-  const lists=segs.map(s=>{
-    const L=bzLen(s.p),n=Math.max(2,Math.floor(L*(1-s.t0)/14)),out=[];
-    for(let k=0;k<n;k++){const t=s.t0+(1-s.t0)*(k+.5)/n;out.push({p:s.p,t});}
+  const lists=br.segs.filter(s=>s.leaf!=null).map(s=>{
+    const t0=s.leaf,L=bzLen(s.p),n=Math.max(2,Math.floor(L*(1-t0)/(br.wide?11:14))),out=[];
+    for(let k=0;k<n;k++){const t=t0+(1-t0)*(k+.5)/n;out.push({p:s.p,t});}
     return out;
   });
   const slots=[];
   for(let k=0;slots.length<lists.reduce((a,l)=>a+l.length,0);k++)lists.forEach(l=>{if(l[k])slots.push(l[k]);});
+  if(br.wide){const R=seededRandom(91);for(let i=slots.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}}
   return slots;
 }
 const LEAF_D="M0 0 C4 -5.6 11 -6.6 16.5 0 C11 6.6 4 5.6 0 0 Z";
@@ -5233,13 +5268,11 @@ function treeSVG(data,seen,intro){
     const l=limb(p,w[0],w[1]);bark+=`<path d="${l.body}"/>`;rims+=`<path d="${l.rim}"/>`;
     if(intro)mask+=`<path class="gm" d="${bzD(p)}" pathLength="1" stroke-width="${mw}" style="--gs:${gs}s;--gd:${gd}s"/>`;
   };
-  add(g.trunk,W.trunk,0,.3,32);add(g.rootL,W.rootL,.08,.22,14);add(g.rootR,W.rootR,.08,.22,14);add(g.leader,W.leader,.24,.28,12);
+  add(g.trunk,W.trunk,0,.3,32);add(g.rootL,W.rootL,.08,.22,14);add(g.rootR,W.rootR,.08,.22,14);
+  if(!g.solo)add(g.leader,W.leader,.24,.28,12); // a lone tree's stem takes the leader's place
   g.list.forEach(b=>{
     const br=g.branches[b.id];
-    br.limbs.forEach(l=>{
-      add(l.main,W.main,.2,.34,22);add(l.outer,W.outer,.36,.24,12);add(l.inner,W.inner,.42,.22,12);
-      add(l.outer2,W.outer2,.5,.16,8);add(l.inner2,W.inner2,.52,.15,8);add(l.twig,W.twig,.5,.14,6);
-    });
+    br.segs.forEach(sg=>add(sg.p,sg.w,sg.a[0],sg.a[1],sg.a[2]));
     const dates=data&&data[b.id]?data[b.id]:[],n=dates.length;
     defs+=`<linearGradient id="lf-${b.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${b.color}"/><stop offset="100%" stop-color="${b.dark}"/></linearGradient>
       <linearGradient id="lo-${b.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${b.dark}"/><stop offset="100%" stop-color="${b.deep}"/></linearGradient>
@@ -5249,7 +5282,7 @@ function treeSVG(data,seen,intro){
     leaves+=leavesSVG(b,br,dates,seen?Math.min(seen[b.id]||0,n):n,intro);
     leaves+=`<g class="${intro?"intro-fade":""}" style="--fs:.46s">${br.tips.map(q=>`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="1.7" fill="${b.color}" opacity="${n?.75:.3}"/>`).join("")}</g>`;
     labels+=`<g class="br-tap" data-branch="${b.id}" role="button" tabindex="0" aria-label="Open ${esc(b.name)}, ${n} session${n!==1?"s":""}" onclick="openBranch('${b.id}')" onkeydown="branchKey(event,'${b.id}')">
-      ${br.limbs.map(l=>`<path d="${bzD(l.main)}" stroke="transparent" stroke-width="44" fill="none"/>`).join("")}
+      ${br.segs.filter(sg=>sg.w[0]>=5).map(sg=>`<path d="${bzD(sg.p)}" stroke="transparent" stroke-width="44" fill="none"/>`).join("")}
       <circle cx="${br.crown.x.toFixed(1)}" cy="${br.crown.y.toFixed(1)}" r="${br.wide?140:100}" fill="transparent"/>
       <circle class="br-ring" cx="${br.crown.x.toFixed(1)}" cy="${br.crown.y.toFixed(1)}" r="${br.wide?136:96}" fill="none" stroke="${b.color}" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="3 5"/>
       <g class="br-lbl${intro?" intro-fade":""}" style="--fs:.5s"><rect x="${(br.label.x-62).toFixed(1)}" y="${(br.label.y-16).toFixed(1)}" width="124" height="38" fill="transparent"/><text x="${br.label.x.toFixed(1)}" y="${br.label.y.toFixed(1)}" fill="${b.color}" text-anchor="middle">${esc(b.name)}</text><text class="br-cnt" x="${br.label.x.toFixed(1)}" y="${(br.label.y+14).toFixed(1)}" text-anchor="middle">${n} session${n!==1?"s":""}</text></g>
@@ -5455,7 +5488,7 @@ const UPDATES=[
     ["🔁","Rotation","On TRACK you can see which of your days you've done this round and which you haven't yet. It's just a gauge: you pick the day. ↺ NEW ROUND starts it again."],
     ["📅","Gym calendar button","A clear GYM CALENDAR button under the weekly dots opens your whole year."],
     ["😴","Rest days, your way","Tap any day you didn't train in the gym calendar to switch it between a rest day and not. \"Why didn't you go?\" now has \"It was a rest day\" too. And once you hit your weekly target, that week's missed days become rest days on their own."],
-    ["🌱","Your tree, your branches","Tap 🌱 BRANCHES in the soil under the tree to add or remove branches (like Cardio). Removing one keeps all its sessions, and the tree stays even with just one branch."],
+    ["🌱","Your tree, your branches","Tap 🌱 BRANCHES in the soil under the tree to add or remove branches (like Cardio). Removing one keeps all its sessions. With just one branch, it grows as a full tree with lots of branches and leaves all over the crown."],
     ["🗓","Journey in months","Under your weeks, the journey now also says how many months that is."],
     ["🔢","\"Last time\" for every exercise","Each exercise now shows the last time you actually did it, even if that was weeks ago."],
     ["💾","Your sets are safe","If you close the app or your phone reloads it mid-workout, the sets you typed are still there when you come back."]
