@@ -147,17 +147,13 @@ button:active:not(.mic-inline){transform:scale(.96)}
 .supline b{color:#cfeaf8}
 .todayline.sup{color:#7fb7d4}
 .sup-sel{flex:2;margin-bottom:0;font-size:13px}
-.dtab-next{display:inline-block;margin-left:6px;padding:1px 4px;border-radius:2px;background:#d4ff00;color:#000;font-size:7px;letter-spacing:.1em;vertical-align:1px}
-.dtab.on .dtab-next{background:#000;color:#fff}
 .rot-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:12px}
 .rot-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .rot-l{font-size:8px;font-family:var(--mono);color:#8a8a8a;letter-spacing:.14em;font-weight:700}
 .rot-reset{background:none;border:none;color:#6f6f6f;font-size:8px;font-family:var(--mono);letter-spacing:.1em;cursor:pointer;padding:4px 0}
 .rot-chips{display:flex;flex-wrap:wrap;gap:5px}
 .rot-chip{background:#111;border:1px solid #242424;border-radius:14px;color:#9a9a9a;padding:6px 10px;font-size:11px;font-family:inherit;cursor:pointer}
-.rot-chip.done{color:#5f5f5f;border-style:dashed;text-decoration:line-through;text-decoration-color:#444}
-.rot-chip.next{background:#141414;font-weight:700;border-width:1.5px}
-.rot-chip b{font-family:var(--mono);font-size:8px;letter-spacing:.12em;margin-left:3px}
+.rot-chip.done{background:#141414;font-weight:700}
 .rot-sub{font-size:9px;font-family:var(--mono);color:#727272;letter-spacing:.04em;line-height:1.5;margin-top:8px}
 .rec-overlay{background:radial-gradient(circle at 50% 40%,#2a2400 0%,#0c0c0c 70%)}
 .rec-was{color:#8a8a8a;font-size:10px}
@@ -3835,8 +3831,8 @@ async function buildCoachContext(){
   const journey=js?{startedOn:js.start,daysIn:js.days,week:js.week,sessionsSinceStart:await fetchJourneySessions()}:null;
   const stretches=getStretches().map(s=>({stretch_id:s.id,name:s.name||"(unnamed — photo only)",note:s.note||"",photos:(s.photos||[]).length}));
   const rotRows=await fetchRotation().catch(()=>null),rotSt=rotRows&&rotationState(rotRows);
-  const rotation=rotSt?{note:"The user has no fixed weekdays. Counted days run as one rotation in routine order; each session ticks its day off, and the next session should be the first day not done yet this cycle — even after a short week. Recommend the up-next day, never restarting from day one.",
-    order:rotSt.order.map(k=>dayNameByKey[k]||k),doneThisCycle:[...rotSt.done].map(k=>dayNameByKey[k]||k),upNext:dayNameByKey[rotSt.next]||rotSt.next}:null;
+  const rotation=rotSt?{note:"Information only. The user has no fixed weekdays and decides every day himself which day to train; the app is a gauge, not a planner. This shows which counted days he has done in the current round and which he hasn't yet. Never tell him which day to do or that he 'should' do one, unless he asks you.",
+    order:rotSt.order.map(k=>dayNameByKey[k]||k),doneThisRound:[...rotSt.done].map(k=>dayNameByKey[k]||k),notYetThisRound:rotSt.order.filter(k=>!rotSt.done.has(k)).map(k=>dayNameByKey[k]||k)}:null;
   const records=getRecords().slice(0,15).map(r=>({date:r.date,exercise:r.name,bestSingleSet:r.value,unit:r.unit,previousBest:r.prev}));
   return{today:td(),journey,stretches,routine,recentSessions,consistency,rotation,records,savedVersionLabels,storage,formPhotoNotes,
     profile:(coachProfile.about||"").trim()||null,
@@ -4763,8 +4759,7 @@ function dtabHTML(d,i){
   const ext=!dayCounts(d);
   const on=aDay===i;
   const style=on?`background:${d.color};border-color:${d.color};color:#000`:"";
-  const nx=!ext&&rotNextKey()===d.key;
-  return`<button class="dtab${on?" on":""}${ext?" ext":""}" style="${style}" onclick="setDay(${i})">${d.emoji} ${esc(d.label)}${nx?`<span class="dtab-next">NEXT</span>`:""}</button>`;
+  return`<button class="dtab${on?" on":""}${ext?" ext":""}" style="${style}" onclick="setDay(${i})">${d.emoji} ${esc(d.label)}</button>`;
 }
 function renderTabs(){
   const days=getDays();
@@ -4946,17 +4941,13 @@ async function showApp(){
     const idx=days.findIndex(d=>d.key===savedKey);
     if(idx>=0)startIdx=idx;
   }catch{}
-  // Mid-workout (unsaved sets typed today) → back to that day. Otherwise open
-  // on the day that's up next in the rotation.
+  // Mid-workout (unsaved sets typed today) → back to that day. Otherwise the
+  // day you last had open. The app never picks a day for you.
   let midDay=null;
   try{const c=JSON.parse(localStorage.getItem("wt_sets_cache")||"null");
     if(c&&c.date===td()&&c.byDay)midDay=Object.keys(c.byDay).find(k=>Object.values(c.byDay[k]?.sets||{}).some(rowsHaveWork))||null;}catch{}
   const mi=midDay?days.findIndex(d=>d.key===midDay):-1;
   if(mi>=0)startIdx=mi;
-  else{
-    const rot=await fetchRotation().catch(()=>null),rst=rot&&rotationState(rot);
-    if(rst){const i=days.findIndex(d=>d.key===rst.next);if(i>=0)startIdx=i;}
-  }
   aDay=startIdx;
   renderTabs();setDay(startIdx);
   bootHome();
@@ -6784,8 +6775,8 @@ function lockInfo(data){
   return{trained:data.sessionDates.has(t),done:wk.done,target:wk.target};
 }
 function lockCardHTML(info){
-  const plan=planOf(td()),trained=!!info&&info.trained,st=streakCount().cur,nx=rotNextDay();
-  const tally=info?`${info.done} of ${info.target} ${periodWord()}${st?` · 🔥 ${st} week${st!==1?"s":""}`:""}${nx?` · next up: ${esc(nx.emoji||"")} ${esc(nx.label)}`:""}`:"";
+  const plan=planOf(td()),trained=!!info&&info.trained,st=streakCount().cur,rd=rotDoneKeys(),ro=getDays().filter(dayCounts).length;
+  const tally=info?`${info.done} of ${info.target} ${periodWord()}${st?` · 🔥 ${st} week${st!==1?"s":""}`:""}${rd&&ro>1?` · round ${rd.size} of ${ro}`:""}`:"";
   const cal=`<button class="hl-cal" onclick="openGymYear()" aria-label="Your gym calendar">📅</button>`;
   if(trained)return`<div class="hl-card kept" data-s="kept"><div class="hl-txt"><span class="hl-t">✓ Showed up today</span><span class="hl-s">${tally}</span></div>${cal}</div>`;
   if(plan==="rest")return`<div class="hl-rest" data-s="rest"><span>Rest day</span><button class="hl-link" onclick="unrestToday()">Undo — I'm going</button></div>`;
@@ -7349,13 +7340,14 @@ async function seedRestDefaults(){
   if(todo.length)showToast(`Rest targets added to ${todo.length} exercise${todo.length!==1?"s":""} — tune them in Edit, or ask the coach`);
 }
 
-// ── ROTATION ──────────────────────────────────────────
-// No fixed weekdays: your counted days are one cycle in their routine order
-// (the order of the tabs). Each session ticks its day off; once every day is
-// ticked, a new cycle starts. "Up next" is the first day not done yet in this
-// cycle — so a 2-session week just carries on where it stopped (core isn't
-// skipped by starting at push again). The weekly target and calendar are
-// untouched. ↺ START OVER sets store.rotation.start: sessions before it don't count.
+// ── ROTATION (a gauge, never an order) ────────────────
+// GymGO is a tool, not a coach that gives orders: it measures, Tuto decides —
+// like a speedometer, it shows the speed but you choose it. So the rotation
+// only SHOWS where the current round stands: which counted days (tab order)
+// have been done since the round began, and which haven't yet. It never says
+// "next", never picks a day and never opens one for you. A round closes once
+// every counted day has been done; ↺ NEW ROUND sets store.rotation.start
+// (sessions before it don't count). The weekly target and calendar are untouched.
 let rotCache=null;
 async function fetchRotation(){
   if(rotCache)return rotCache;
@@ -7374,10 +7366,9 @@ function rotationState(rows){
     done.add(r.day_key);
     if(order.every(k=>done.has(k)))done=new Set();
   });
-  return{order,done,next:order.find(k=>!done.has(k))||order[0]};
+  return{order,done};
 }
-function rotNextKey(){const st=rotCache&&rotationState(rotCache);return st?st.next:null;}
-function rotNextDay(){const k=rotNextKey();return k?getDays().find(d=>d.key===k)||null:null;}
+function rotDoneKeys(){const st=rotCache&&rotationState(rotCache);return st?st.done:null;}
 async function renderRotation(){
   if(!document.getElementById("rotHost"))return;
   const rows=await fetchRotation().catch(()=>null);
@@ -7387,16 +7378,15 @@ async function renderRotation(){
   const days=getDays();
   const chips=st.order.map(k=>{
     const i=days.findIndex(d=>d.key===k),d=days[i];if(!d)return"";
-    const done=st.done.has(k),nx=k===st.next;
-    return`<button class="rot-chip${done?" done":""}${nx?" next":""}" style="${nx?`border-color:${d.color};color:${d.color}`:""}" onclick="setDay(${i})">${done?"✓ ":""}${esc(d.emoji||"")} ${esc(d.label)}${nx?` <b>NEXT</b>`:""}</button>`;
+    const done=st.done.has(k);
+    return`<button class="rot-chip${done?" done":""}" style="${done?`border-color:${d.color}80;color:${d.color}`:""}" onclick="setDay(${i})">${done?"✓ ":""}${esc(d.emoji||"")} ${esc(d.label)}</button>`;
   }).join("");
-  host.innerHTML=`<div class="rot-card"><div class="rot-top"><span class="rot-l">ROTATION · ${st.done.size} OF ${st.order.length} DONE</span><button class="rot-reset" onclick="restartRotation()">↺ START OVER</button></div>
+  host.innerHTML=`<div class="rot-card"><div class="rot-top"><span class="rot-l">THIS ROUND · ${st.done.size} OF ${st.order.length} DAYS DONE</span><button class="rot-reset" onclick="restartRotation()">↺ NEW ROUND</button></div>
     <div class="rot-chips">${chips}</div>
-    <div class="rot-sub">No set days. Just go in order: however the week went, the next day is waiting for you.</div></div>`;
-  renderTabs(); // the NEXT mark on the day tabs
+    <div class="rot-sub">Just a gauge: ✓ done this round, the rest not yet. You pick the day.</div></div>`;
 }
 function restartRotation(){
-  if(!confirm("Start the rotation over from the first day, from today?\n\nYour sessions stay — only the order starts again."))return;
+  if(!confirm("Start a new round from today?\n\nYour sessions stay — only the round's ticks clear."))return;
   store.rotation={start:td()};saveStore(store);flushConfig();
   renderRotation();renderLockCard();
 }
