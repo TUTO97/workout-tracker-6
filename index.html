@@ -346,6 +346,7 @@ button:active:not(.mic-inline){transform:scale(.96)}
 .journey{width:100%;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:none;border:none;border-bottom:1px solid #1a1a1a;padding:0 2px 10px;margin-bottom:12px;cursor:pointer;text-align:left;color:inherit}
 .journey-big{font-size:17px;font-weight:800;font-style:italic;color:#00ffb3;letter-spacing:.01em;white-space:nowrap}
 .journey-sub{font-size:9px;font-family:var(--mono);color:#9a9a9a;letter-spacing:.08em;line-height:1.5}
+.journey-mo{flex-basis:100%;color:#7fd9b5;margin-top:-6px}
 .journey.start{align-items:center;flex-wrap:nowrap;gap:12px;background:var(--card);border:1px dashed #1f4a3a;border-radius:8px;padding:12px;cursor:default}
 .journey.start .journey-txt{flex:1;min-width:0}
 .journey.start .journey-big{font-size:12px;font-style:normal;font-family:var(--mono);letter-spacing:.12em}
@@ -2009,6 +2010,20 @@ function journeySpan(s){
   if(s.rem)parts.push(`${s.rem} day${s.rem!==1?"s":""}`);
   return parts.join(" ")+" in";
 }
+// Calendar months + days since the start (27 Aug → 29 Nov = 3 months 2 days)
+function journeyMonths(start){
+  const p=start.split("-").map(Number),t=td().split("-").map(Number);
+  let m=(t[0]-p[0])*12+(t[1]-p[1]);
+  const at=k=>{const d=new Date(p[0],p[1]-1+k,1),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(p[2],last));return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
+  if(m>0&&at(m)>td())m--;
+  m=Math.max(0,m);
+  const rest=Math.max(0,-daysUntil(at(m)));
+  const y=Math.floor(m/12),mo=m%12,parts=[];
+  if(y)parts.push(`${y} year${y!==1?"s":""}`);
+  if(mo)parts.push(`${mo} month${mo!==1?"s":""}`);
+  if(rest||!parts.length)parts.push(`${rest} day${rest!==1?"s":""}`);
+  return parts.length>1?parts.slice(0,-1).join(", ")+" and "+parts[parts.length-1]:parts[0];
+}
 async function fetchJourneySessions(){
   const j=getJourney();if(!j)return null;
   if(journeySessions!=null)return journeySessions;
@@ -2033,6 +2048,7 @@ function renderJourney(){
   host.innerHTML=`<button class="journey" onclick="toggleJourneyEdit()" aria-label="Journey — tap to change the start date">
       <span class="journey-big">🌱 WEEK ${s.week}</span>
       <span class="journey-sub">${esc(journeySpan(s).toUpperCase())} · SINCE ${esc(fmtShort(s.start).toUpperCase())}${n!=null?` · ${n} SESSION${n!==1?"S":""}`:""}</span>
+      ${s.days>=28?`<span class="journey-sub journey-mo">THAT'S ABOUT ${esc(journeyMonths(s.start).toUpperCase())}</span>`:""}
     </button>
     <div class="journey-edit" style="display:${journeyEditOpen?"flex":"none"}">
       <span class="journey-edit-lbl">STARTED</span>
@@ -2865,7 +2881,7 @@ async function fetchConsistencyData(){
   const sessionDates=new Set((sessRes.data||[]).filter(r=>dayCounts(dayByKey[r.day_key])).map(r=>r.date));
   const creatineDates=new Set((habRes.data||[]).filter(r=>r.creatine).map(r=>r.date));
   const out={sessionDates,creatineDates,ok:!sessRes.error};
-  if(out.ok)consistCache=out;
+  if(out.ok){consistCache=out;applyWeekRest(out);}
   return out;
 }
 
@@ -7091,7 +7107,7 @@ function renderGyPick(){
     ?`<button class="cy-pick-btn off" onclick="gySetRest(false)">NOT A REST DAY</button>`
     :`<button class="cy-pick-btn off" onclick="gySetRest(true)">IT WAS A REST DAY</button>`;
   if(stt==="t")txt=`trained ✓ · ${esc(gyData[gySel].join(", "))}`;
-  else if(stt==="r")txt="rest day";
+  else if(stt==="r")txt=getNoShows().plan[gySel]?.auto==="week"?"rest day · weekly target hit":"rest day";
   else if(stt==="m")txt=`missed — “${esc(a.note||NS_LABEL[a.reason]||a.reason||"")}”`;
   else if(stt==="mu"){txt="missed — not explained yet";btn=`<button class="cy-pick-btn" onclick="gyExplain()">WRITE WHY</button>`;}
   else if(stt==="l")txt="today · locked in";
@@ -7102,10 +7118,39 @@ function renderGyPick(){
 function setDayRest(ds,on){
   const ns=getNoShows();
   if(on)ns.plan[ds]={state:"rest",at:new Date().toISOString()};
-  else delete ns.plan[ds]; // back to the automatic lock-in (or nothing, before lock-ins began)
+  // Back to locked in, marked as your own call, so hitting the week's target
+  // won't turn it into a rest day again. Before lock-ins began: back to nothing.
+  else if(ns.autoFrom&&ds>=ns.autoFrom)ns.plan[ds]={state:"lock",at:new Date().toISOString(),manual:true};
+  else delete ns.plan[ds];
   saveStore(store);flushConfig();
   renderLockCard(true);checkNoShows(false);
   if(appMode==="cali"&&view==="track")renderConsistency();
+}
+// ── WEEK TARGET HIT → MISSED DAYS ARE REST DAYS ───────
+// Weeks are the streak's 7-day blocks. Once a week reaches the weekly target
+// (e.g. 5), every day in it that was locked in but had no session — before
+// today — becomes a rest day ({state:"rest",auto:"week"}). Days you set by hand
+// with NOT A REST DAY (manual) are left alone. Only weeks fully inside the
+// loaded session data (the last 35 days) are judged.
+function applyWeekRest(data){
+  if(!data||data.ok===false)return 0;
+  const st=getStreak(),ns=getNoShows(),today=td(),cover=nsCover(),target=weeklyTarget();
+  if(!st.start)return 0;
+  let n=0;
+  for(let b=st.start;b<=today;b=addDays(b,7)){
+    if(b<cover)continue;
+    const days=[0,1,2,3,4,5,6].map(i=>addDays(b,i));
+    if(days.filter(d=>data.sessionDates.has(d)).length<target)continue;
+    days.forEach(d=>{
+      if(d>=today||data.sessionDates.has(d)||ns.plan[d]?.manual||planOf(d)!=="lock")return;
+      ns.plan[d]={state:"rest",at:new Date().toISOString(),auto:"week"};n++;
+    });
+  }
+  if(n){
+    saveStore(store);flushConfig();
+    showToast(`Weekly target hit — ${n} missed day${n!==1?"s are":" is"} now ${n!==1?"rest days":"a rest day"}`);
+  }
+  return n;
 }
 function gySetRest(on){
   const ds=gySel;if(!ds)return;
