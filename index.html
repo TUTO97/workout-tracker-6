@@ -129,10 +129,17 @@ button:active:not(.mic-inline){transform:scale(.96)}
 /* LAST SESSION HINT */
 .lastline{font-size:9px;font-family:var(--mono);color:#767676;letter-spacing:.08em;margin-top:5px}
 .lastrest{color:#8f8f8f}
-.restgap{display:flex;align-items:center;gap:6px;padding-left:35px;min-height:24px}
-.rg-add{background:none;border:1px dashed #2a2a2a;border-radius:12px;color:#7a7a7a;font-size:8px;font-family:var(--mono);letter-spacing:.1em;padding:4px 10px;cursor:pointer}
-.rg-pm{width:26px;height:22px;background:#111;border:1px solid #262626;border-radius:4px;color:#a3a3a3;font-size:13px;line-height:1;cursor:pointer;padding:0}
-.rg-val{font-size:9px;font-family:var(--mono);color:#d6d6d6;letter-spacing:.08em;font-weight:700;min-width:70px;text-align:center}
+.restgap{display:flex;align-items:center;gap:6px;padding-left:35px;min-height:30px}
+.rg-timer{background:#d4ff0012;border:1px solid #d4ff0050;border-radius:14px;color:#d4ff00;font-size:9px;font-family:var(--mono);letter-spacing:.1em;font-weight:700;padding:6px 11px;cursor:pointer}
+.rg-add{background:none;border:1px dashed #2a2a2a;border-radius:14px;color:#8a8a8a;font-size:8px;font-family:var(--mono);letter-spacing:.1em;padding:6px 10px;cursor:pointer}
+.rg-live{font-size:9px;font-family:var(--mono);color:#d4ff00;letter-spacing:.08em;min-width:84px}
+.rg-live b{font-size:14px;font-weight:700}
+.rg-live small{color:#7a7a7a;font-size:9px}
+.rg-live.over,.rg-live.over b{color:#00ffb3}
+.rg-stop{background:#d4ff00;border:none;border-radius:4px;color:#000;font-size:9px;font-family:var(--mono);letter-spacing:.1em;font-weight:700;padding:6px 10px;cursor:pointer}
+.rg-x{flex-shrink:0;width:28px;height:26px;background:transparent;border:1px solid #2a2a2a;border-radius:4px;color:#8a8a8a;font-size:11px;line-height:1;cursor:pointer;padding:0}
+.rg-val{flex-shrink:0;font-size:9px;font-family:var(--mono);color:#d6d6d6;letter-spacing:.08em;font-weight:700;min-width:76px}
+.rg-range{flex:1;min-width:0;height:26px;accent-color:#d4ff00;margin:0}
 .rg-last{font-size:8px;font-family:var(--mono);color:#727272;letter-spacing:.08em;margin-left:auto}
 .hexrest{color:#8a8a8a;font-size:9px}
 .sup-badge{font-size:8px;font-family:var(--mono);letter-spacing:.14em;font-weight:700;padding:3px 7px;border-radius:3px;white-space:nowrap;background:#38bdf815;color:#38bdf8;border:1px solid #38bdf838}
@@ -3588,6 +3595,7 @@ async function saveSession(){
   }
   clearTimeout(saveArmTimer);saveArmed=false;b0.classList.remove("arm");
   saveBusy=true;
+  stopAllRestTimers(); // a rest clock still running when you save keeps the time it ran
   const sc=dayScore(),d=getActiveDay();
   const b=document.getElementById("saveBtn");
   b.textContent="SAVING...";b.style.background="#131313";b.style.color="#444";b.style.border="1px solid #1e1e1e";
@@ -7494,27 +7502,70 @@ function lastRestFor(ex,i){
   const d=getActiveDay();const last=d?lastSessionFor(d.key,ex.id):null;
   return last?normRest(((last.sets||{})[ex.id]||[])[i]?.rest):null;
 }
+function fmtClockSec(s){return`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;}
+function restLabel(v){return v===0?"NO REST":`${fmtRest(v)} REST`;}
+const RG_SLIDER_MAX=600; // the bar goes to 10:00; a longer timed rest is kept as it is
+// Three states between two sets:
+//   empty   → ▶ REST TIMER (counts up from the tap) or SET IT MYSELF (opens the bar)
+//   running → live clock vs the target, ■ STOP saves it, ✕ cancels
+//   set     → the value, a slider to change it, ✕ removes it again
+// A running timer lives on the row as restStart (a timestamp), so it survives
+// leaving the screen or the app reloading.
 function restGapInner(ex,i){
-  const v=normRest(sets[ex.id]?.[i]?.rest),lr=lastRestFor(ex,i);
+  const r=sets[ex.id]?.[i]||{},v=normRest(r.rest),lr=lastRestFor(ex,i),tgt=normRest(ex.restSets);
   const lastTxt=lr!=null?`<span class="rg-last">LAST ${fmtRest(lr)}</span>`:"";
-  if(v==null)return`<button class="rg-add" onclick="bumpSetRest('${ex.id}',${i},0)">⏱ + REST TAKEN</button>${lastTxt}`;
-  return`<button class="rg-pm" onclick="bumpSetRest('${ex.id}',${i},-15)" aria-label="15 seconds less rest">−</button><span class="rg-val">⏱ ${v===0?"NO REST":`${fmtRest(v)} REST`}</span><button class="rg-pm" onclick="bumpSetRest('${ex.id}',${i},15)" aria-label="15 seconds more rest">+</button>${lastTxt}`;
+  if(r.restStart){
+    const el=Math.max(0,Math.round((Date.now()-r.restStart)/1000));
+    return`<span class="rg-live${tgt!=null&&el>=tgt?" over":""}" data-start="${r.restStart}" data-tgt="${tgt??""}">⏱ <b>${fmtClockSec(el)}</b>${tgt!=null?`<small> / ${fmtRest(tgt)}</small>`:""}</span><button class="rg-stop" onclick="stopRestTimer('${ex.id}',${i})">■ STOP</button><button class="rg-x" onclick="clearSetRest('${ex.id}',${i})" aria-label="Cancel the timer">✕</button>${lastTxt}`;
+  }
+  if(v==null)return`<button class="rg-timer" onclick="startRestTimer('${ex.id}',${i})">▶ REST TIMER</button><button class="rg-add" onclick="manualSetRest('${ex.id}',${i})">SET IT MYSELF</button>${lastTxt}`;
+  return`<span class="rg-val" id="rgv-${ex.id}-${i}">⏱ ${restLabel(v)}</span><input type="range" class="rg-range" min="0" max="${RG_SLIDER_MAX}" step="5" value="${Math.min(RG_SLIDER_MAX,v)}" oninput="slideSetRest('${ex.id}',${i},this.value)" aria-label="Rest taken before this set"><button class="rg-x" onclick="clearSetRest('${ex.id}',${i})" aria-label="Remove this rest">✕</button>`;
 }
 function restGapHTML(ex,i){return`<div class="restgap" id="rg-${ex.id}-${i}">${restGapInner(ex,i)}</div>`;}
 function paintRestGaps(ex){
   (sets[ex.id]||[]).forEach((_,i)=>{if(!i)return;const el=document.getElementById(`rg-${ex.id}-${i}`);if(el)el.innerHTML=restGapInner(ex,i);});
 }
-// From nothing, the first tap starts at what you rested last time (or the target); below 0 clears it
-function bumpSetRest(id,i,d){
-  const r=sets[id]?.[i];if(!r)return;
-  const ex=(getActiveDay()?.exercises||[]).find(e=>e.id===id);if(!ex)return;
-  const cur=normRest(r.rest);let next;
-  if(cur==null){next=lastRestFor(ex,i)??normRest(ex.restSets)??restDefaultFor(ex).restSets;}
-  else{next=cur+d;next=next<0?null:Math.min(REST_MAX,next);}
-  if(next==null)delete r.rest;else r.rest=next;
+function restGapEx(id){return(getActiveDay()?.exercises||[]).find(e=>e.id===id)||null;}
+function restChanged(id,i){
   saved=false;updSave();saveSetsCache();
-  const el=document.getElementById(`rg-${id}-${i}`);if(el)el.innerHTML=restGapInner(ex,i);
+  const ex=restGapEx(id),el=document.getElementById(`rg-${id}-${i}`);
+  if(ex&&el)el.innerHTML=restGapInner(ex,i);
 }
+// Stops a running timer and keeps the time it ran
+function finishRestTimer(r){
+  if(!r||!r.restStart)return;
+  r.rest=Math.min(REST_MAX,Math.max(0,Math.round((Date.now()-r.restStart)/1000)));
+  delete r.restStart;
+}
+function startRestTimer(id,i){
+  const r=sets[id]?.[i];if(!r)return;
+  // One clock at a time: starting a new one stops (and keeps) any other
+  Object.entries(sets).forEach(([eid,rows])=>(rows||[]).forEach((x,k)=>{if(x&&x.restStart&&!(eid===id&&k===i)){finishRestTimer(x);const ex=restGapEx(eid),el=document.getElementById(`rg-${eid}-${k}`);if(ex&&el)el.innerHTML=restGapInner(ex,k);}}));
+  delete r.rest;r.restStart=Date.now();
+  restChanged(id,i);
+}
+function stopRestTimer(id,i){const r=sets[id]?.[i];if(!r)return;finishRestTimer(r);restChanged(id,i);}
+function stopAllRestTimers(){Object.values(sets).forEach(rows=>(rows||[]).forEach(finishRestTimer));}
+function manualSetRest(id,i){
+  const r=sets[id]?.[i];const ex=restGapEx(id);if(!r||!ex)return;
+  r.rest=lastRestFor(ex,i)??normRest(ex.restSets)??restDefaultFor(ex).restSets;
+  restChanged(id,i);
+}
+function clearSetRest(id,i){const r=sets[id]?.[i];if(!r)return;delete r.rest;delete r.restStart;restChanged(id,i);}
+// Dragging the bar updates the label live without rebuilding the row (that would drop the drag)
+function slideSetRest(id,i,v){
+  const r=sets[id]?.[i];if(!r)return;
+  r.rest=normRest(v)??0;
+  const lbl=document.getElementById(`rgv-${id}-${i}`);if(lbl)lbl.textContent=`⏱ ${restLabel(r.rest)}`;
+  saved=false;updSave();saveSetsCache();
+}
+setInterval(()=>{
+  document.querySelectorAll(".rg-live").forEach(el=>{
+    const s=Math.max(0,Math.round((Date.now()-Number(el.dataset.start))/1000)),t=el.dataset.tgt;
+    const b=el.querySelector("b");if(b)b.textContent=fmtClockSec(s);
+    el.classList.toggle("over",t!==""&&s>=Number(t));
+  });
+},1000);
 
 // ── PHOTO SETS ────────────────────────────────────────
 // A form photo or video can say which set it was taken in (photoNotes[id].set).
