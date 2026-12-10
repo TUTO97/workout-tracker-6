@@ -688,6 +688,17 @@ body.m-run{padding-bottom:40px}
 .tree-svg{position:absolute;left:0;bottom:34px;width:100%;height:calc(100% - 34px);display:block;transform-origin:50% 100%;will-change:transform;overflow:visible}
 .tree-svg.settle{transition:transform .5s var(--ease-out)}
 .hill{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px;display:block;pointer-events:none}
+.soil-btn{position:absolute;z-index:4;left:0;right:0;margin:0 auto;width:max-content;bottom:6px;background:#14181f;border:1px solid #2a303b;border-radius:14px;color:#9fb7a8;font-size:9px;font-family:var(--mono);letter-spacing:.14em;font-weight:700;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.soil-btn:active{background:#1b2029}
+.br-card{background:linear-gradient(180deg,#10161a,#0c0f12);border-color:#2a3a3040}
+.br-head{color:#9fdcbf}
+.br-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid #1c2226}
+.br-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.br-name{flex:1;min-width:0;font-size:15px;font-weight:600;color:var(--text);display:flex;flex-direction:column;gap:2px}
+.br-name small{font-size:9px;font-family:var(--mono);color:#8a929c;font-weight:400;letter-spacing:.08em;text-transform:uppercase}
+.br-btn{flex-shrink:0;border:none;border-radius:6px;color:#000;padding:9px 14px;font-size:9px;font-weight:700;font-family:var(--mono);letter-spacing:.12em;cursor:pointer}
+.br-btn.off{background:transparent;border:1px solid #33404a;color:#b9c4cc}
+.br-btn:disabled{opacity:.35;cursor:default}
 .mist{position:absolute;left:-10%;right:-10%;bottom:30px;height:60px;background:radial-gradient(50% 50% at 50% 60%,rgba(170,200,235,.07),transparent 70%);pointer-events:none}
 .br-lbl{font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:.01em;transition:opacity .2s ease}
 .br-cnt{font-weight:400;font-size:10px;fill:#8d94a0}
@@ -1286,6 +1297,7 @@ body.m-home .toast.show{transform:translate(-50%,0)}
     <div class="sky-layer" id="skyLayer"></div>
     <div class="mist"></div>
     <div id="treeHost"></div>
+    <button class="soil-btn" id="soilBtn" onclick="openBranchSheet()" aria-label="Choose which branches grow on your tree">🌱 BRANCHES</button>
     <svg class="hill" viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 28 22, 72 22, 100 40 L100 70 L0 70 Z" fill="#0e1014"/><path d="M0 40 C 28 22, 72 22, 100 40" fill="none" stroke="#1e232b" stroke-width=".5" vector-effect="non-scaling-stroke"/></svg>
   </div>
   <div class="home-lock" id="homeLock" hidden></div>
@@ -1326,6 +1338,14 @@ body.m-home .toast.show{transform:translate(-50%,0)}
       <button class="st-break" onclick="decideStreak(false)">BREAK IT</button>
     </div>
     <div class="st-note">Your call. The streak doesn't decide for you.</div>
+  </div>
+</div>
+
+<div class="profile-overlay" id="branchOverlay" onclick="if(event.target===this)closeBranchSheet()">
+  <div class="profile-card br-card" role="dialog" aria-modal="true" aria-labelledby="brTitle">
+    <div class="profile-head br-head"><span id="brTitle">// YOUR TREE</span> <button class="profile-x" onclick="closeBranchSheet()" aria-label="Close">×</button></div>
+    <div class="ns-sub">Choose which branches grow on your tree. Taking one off never deletes its sessions; add it back any time and its leaves come back with it.</div>
+    <div id="brList"></div>
   </div>
 </div>
 
@@ -1732,6 +1752,7 @@ function carryOverSideData(next){
   if(store.streak&&typeof store.streak==="object")next.streak=store.streak;
   if(store.photoSetCounts&&typeof store.photoSetCounts==="object")next.photoSetCounts=store.photoSetCounts;
   if(Array.isArray(store.records))next.records=store.records;
+  if(Array.isArray(store.treeBranches))next.treeBranches=store.treeBranches;
   if(store.rotation&&typeof store.rotation==="object")next.rotation=store.rotation;else delete next.rotation;
   return next;
 }
@@ -5013,7 +5034,7 @@ function resetAllUserState(keepDrafts){
   cyDates=null;cyFirst=undefined;cySel=null;cySeq++;
   ["treeHost","leafFx"].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML="";});
   setMode("home");
-  ["goalOverlay","summitOverlay","photoOverlay","profileOverlay","photoViewer","quickPhotoOverlay","tagOverlay","runMtnOverlay","installOverlay","noShowOverlay","creatineYearOverlay","streakOverlay","gymYearOverlay","recordOverlay"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove("show");});
+  ["goalOverlay","summitOverlay","photoOverlay","profileOverlay","photoViewer","quickPhotoOverlay","tagOverlay","runMtnOverlay","installOverlay","noShowOverlay","creatineYearOverlay","streakOverlay","gymYearOverlay","recordOverlay","branchOverlay"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove("show");});
   showCoachBar(false);applyHeaderMode("track");const ci=document.getElementById("coachInp");if(ci)ci.value="";
 
   try{
@@ -5043,6 +5064,18 @@ const BRANCHES=[
   {id:"cardio",name:"Cardio",      color:"#38bdf8",dark:"#1679ad",deep:"#163f5c",angle:-52, side: 1,mode:"run"}
 ];
 const BRANCH=Object.fromEntries(BRANCHES.map(b=>[b.id,b]));
+// Which branches grow on the tree is your choice (store.treeBranches, set from
+// the 🌱 BRANCHES button in the soil). Not chosen yet: calisthenics, plus
+// cardio only if it already has sessions — so an unused branch never leaves
+// the tree lopsided. Taking a branch off never touches its sessions.
+function treeBranches(counts){
+  const c=counts||homeCounts;
+  const want=Array.isArray(store.treeBranches)?store.treeBranches:BRANCHES.filter(b=>b.id==="cali"||((c&&c[b.id])||[]).length).map(b=>b.id);
+  const list=BRANCHES.filter(b=>want.includes(b.id));
+  return list.length?list:[BRANCHES[0]];
+}
+// One branch grows straight up; more fan out evenly between the two old angles
+function branchAngles(n){return n<=1?[-90]:Array.from({length:n},(_,i)=>-128+i*76/(n-1));}
 const RUN_COLOR="#38bdf8";
 let appMode="home",navBusy=false,homeCounts=null,homeRenderSeq=0,homeMenuOpen=false;
 const reducedMotion=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -5087,27 +5120,35 @@ function treeGeometry(data){
     rootL:[176,488,160,493,142,497,120,500],
     rootR:[184,488,200,493,218,497,240,500],
     leader:[180,356,185,322,175,290,181,256],
-    branches:{}
+    branches:{},list:[]
   };
-  BRANCHES.forEach(b=>{
-    const n=data&&data[b.id]?data[b.id].length:0,gr=.86+.14*Math.min(1,n/60);
-    const r=b.angle*Math.PI/180,d={x:Math.cos(r),y:Math.sin(r)},len=196*gr,out=d.x<0?-1:1;
+  const on=treeBranches(data),ang=branchAngles(on.length);
+  // A branch is one or more limbs. A lone branch grows BOTH limbs of the old
+  // two-branch shape, so the crown stays full and even on both sides.
+  const limbAt=(angle,gr)=>{
+    const r=angle*Math.PI/180,d={x:Math.cos(r),y:Math.sin(r)},len=196*gr,out=d.x<0?-1:1;
     const main=[S.x+out*2,S.y,S.x+d.x*len*.3,S.y+d.y*len*.12,S.x+d.x*len*.72,S.y+d.y*len*.6,S.x+d.x*len,S.y+d.y*len];
-    const outer=subBranch(main,.4,b.angle+(d.x<0?-30:30),96*gr);   // lower, more sideways
-    const inner=subBranch(main,.66,b.angle+(d.x<0?27:-27),88*gr);   // higher, more upright
-    const outer2=subBranch(outer,.55,b.angle+(d.x<0?6:-6),46*gr);   // second-order, fills the crown
-    const inner2=subBranch(inner,.5,b.angle+(d.x<0?-14:14),42*gr);
-    const twig=subBranch(main,.86,b.angle+(d.x<0?20:-20),26*gr);
-    const tips=[bz(main,1),bz(outer,1),bz(inner,1),bz(outer2,1),bz(inner2,1)];
-    g.branches[b.id]={main,outer,inner,outer2,inner2,twig,tips,
-      crown:{x:tips.reduce((a,q)=>a+q.x,0)/tips.length,y:tips.reduce((a,q)=>a+q.y,0)/tips.length+18},
-      label:{x:Math.max(68,Math.min(292,tips.reduce((a,q)=>a+q.x,0)/tips.length)),y:Math.min(...tips.map(q=>q.y))-42}};
+    const outer=subBranch(main,.4,angle+(d.x<0?-30:30),96*gr);   // lower, more sideways
+    const inner=subBranch(main,.66,angle+(d.x<0?27:-27),88*gr);   // higher, more upright
+    const outer2=subBranch(outer,.55,angle+(d.x<0?6:-6),46*gr);   // second-order, fills the crown
+    const inner2=subBranch(inner,.5,angle+(d.x<0?-14:14),42*gr);
+    const twig=subBranch(main,.86,angle+(d.x<0?20:-20),26*gr);
+    return{main,outer,inner,outer2,inner2,twig,tips:[bz(main,1),bz(outer,1),bz(inner,1),bz(outer2,1),bz(inner2,1)]};
+  };
+  on.forEach((b0,i)=>{
+    const b={...b0,angle:ang[i]};g.list.push(b);
+    const n=data&&data[b.id]?data[b.id].length:0,gr=.86+.14*Math.min(1,n/60);
+    const limbs=(on.length===1?[-128,-52]:[b.angle]).map(a=>limbAt(a,gr));
+    const tips=limbs.flatMap(l=>l.tips),cx=tips.reduce((a,q)=>a+q.x,0)/tips.length;
+    g.branches[b.id]={limbs,tips,wide:limbs.length>1,
+      crown:{x:cx,y:tips.reduce((a,q)=>a+q.y,0)/tips.length+18},
+      label:{x:Math.max(68,Math.min(292,cx)),y:Math.min(...tips.map(q=>q.y))-42}};
   });
   return g;
 }
 // Leaf slots spread over the whole crown, filled inner → outer, alternating sides
 function leafSlots(br){
-  const segs=[{p:br.main,t0:.34},{p:br.outer,t0:.2},{p:br.inner,t0:.2},{p:br.outer2,t0:.15},{p:br.inner2,t0:.15}];
+  const segs=br.limbs.flatMap(l=>[{p:l.main,t0:.34},{p:l.outer,t0:.2},{p:l.inner,t0:.2},{p:l.outer2,t0:.15},{p:l.inner2,t0:.15}]);
   const lists=segs.map(s=>{
     const L=bzLen(s.p),n=Math.max(2,Math.floor(L*(1-s.t0)/14)),out=[];
     for(let k=0;k<n;k++){const t=s.t0+(1-s.t0)*(k+.5)/n;out.push({p:s.p,t});}
@@ -5157,26 +5198,28 @@ function treeSVG(data,seen,intro){
     if(intro)mask+=`<path class="gm" d="${bzD(p)}" pathLength="1" stroke-width="${mw}" style="--gs:${gs}s;--gd:${gd}s"/>`;
   };
   add(g.trunk,W.trunk,0,.3,32);add(g.rootL,W.rootL,.08,.22,14);add(g.rootR,W.rootR,.08,.22,14);add(g.leader,W.leader,.24,.28,12);
-  BRANCHES.forEach(b=>{
+  g.list.forEach(b=>{
     const br=g.branches[b.id];
-    add(br.main,W.main,.2,.34,22);add(br.outer,W.outer,.36,.24,12);add(br.inner,W.inner,.42,.22,12);
-    add(br.outer2,W.outer2,.5,.16,8);add(br.inner2,W.inner2,.52,.15,8);add(br.twig,W.twig,.5,.14,6);
+    br.limbs.forEach(l=>{
+      add(l.main,W.main,.2,.34,22);add(l.outer,W.outer,.36,.24,12);add(l.inner,W.inner,.42,.22,12);
+      add(l.outer2,W.outer2,.5,.16,8);add(l.inner2,W.inner2,.52,.15,8);add(l.twig,W.twig,.5,.14,6);
+    });
     const dates=data&&data[b.id]?data[b.id]:[],n=dates.length;
     defs+=`<linearGradient id="lf-${b.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${b.color}"/><stop offset="100%" stop-color="${b.dark}"/></linearGradient>
       <linearGradient id="lo-${b.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${b.dark}"/><stop offset="100%" stop-color="${b.deep}"/></linearGradient>
       <radialGradient id="rg-${b.id}"><stop offset="0%" stop-color="${b.color}" stop-opacity=".16"/><stop offset="55%" stop-color="${b.color}" stop-opacity=".055"/><stop offset="100%" stop-color="${b.color}" stop-opacity="0"/></radialGradient>`;
     // A round glow that fades to nothing well inside its own edge, so it never shows a cut-off line
-    glows+=`<circle cx="${br.crown.x.toFixed(1)}" cy="${br.crown.y.toFixed(1)}" r="112" fill="url(#rg-${b.id})" opacity="${Math.min(1,.25+n/50).toFixed(2)}"/>`;
+    glows+=`<circle cx="${br.crown.x.toFixed(1)}" cy="${br.crown.y.toFixed(1)}" r="${br.wide?160:112}" fill="url(#rg-${b.id})" opacity="${Math.min(1,.25+n/50).toFixed(2)}"/>`;
     leaves+=leavesSVG(b,br,dates,seen?Math.min(seen[b.id]||0,n):n,intro);
     leaves+=`<g class="${intro?"intro-fade":""}" style="--fs:.46s">${br.tips.map(q=>`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="1.7" fill="${b.color}" opacity="${n?.75:.3}"/>`).join("")}</g>`;
     labels+=`<g class="br-tap" data-branch="${b.id}" role="button" tabindex="0" aria-label="Open ${esc(b.name)}, ${n} session${n!==1?"s":""}" onclick="openBranch('${b.id}')" onkeydown="branchKey(event,'${b.id}')">
-      <path d="${bzD(br.main)}" stroke="transparent" stroke-width="44" fill="none"/>
-      <circle cx="${br.crown.x.toFixed(1)}" cy="${br.crown.y.toFixed(1)}" r="100" fill="transparent"/>
-      <circle class="br-ring" cx="${br.crown.x.toFixed(1)}" cy="${br.crown.y.toFixed(1)}" r="96" fill="none" stroke="${b.color}" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="3 5"/>
+      ${br.limbs.map(l=>`<path d="${bzD(l.main)}" stroke="transparent" stroke-width="44" fill="none"/>`).join("")}
+      <circle cx="${br.crown.x.toFixed(1)}" cy="${br.crown.y.toFixed(1)}" r="${br.wide?140:100}" fill="transparent"/>
+      <circle class="br-ring" cx="${br.crown.x.toFixed(1)}" cy="${br.crown.y.toFixed(1)}" r="${br.wide?136:96}" fill="none" stroke="${b.color}" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="3 5"/>
       <g class="br-lbl${intro?" intro-fade":""}" style="--fs:.5s"><rect x="${(br.label.x-62).toFixed(1)}" y="${(br.label.y-16).toFixed(1)}" width="124" height="38" fill="transparent"/><text x="${br.label.x.toFixed(1)}" y="${br.label.y.toFixed(1)}" fill="${b.color}" text-anchor="middle">${esc(b.name)}</text><text class="br-cnt" x="${br.label.x.toFixed(1)}" y="${(br.label.y+14).toFixed(1)}" text-anchor="middle">${n} session${n!==1?"s":""}</text></g>
     </g>`;
   });
-  const total=BRANCHES.map(b=>`${data&&data[b.id]?data[b.id].length:0} ${b.name.toLowerCase()} sessions`).join(", ");
+  const total=g.list.map(b=>`${data&&data[b.id]?data[b.id].length:0} ${b.name.toLowerCase()} sessions`).join(", ");
   return`<svg class="tree-svg" id="treeSvg" viewBox="14 110 332 390" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Your tree: ${total}">
     <defs>${defs}
       <linearGradient id="bark" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#15181d"/><stop offset="60%" stop-color="#262a32"/><stop offset="100%" stop-color="#3b414c"/></linearGradient>
@@ -5362,6 +5405,27 @@ function showHome(){
     if(e.key==="Escape"&&homeMenuOpen){closeHomeMenu();document.getElementById("homeMoreBtn")?.focus();}
   });
 })();
+// ── choosing branches ─────────────────────────────────
+function openBranchSheet(){renderBranchSheet();document.getElementById("branchOverlay").classList.add("show");}
+function closeBranchSheet(){document.getElementById("branchOverlay").classList.remove("show");}
+function renderBranchSheet(){
+  const on=new Set(treeBranches().map(b=>b.id));
+  document.getElementById("brList").innerHTML=BRANCHES.map(b=>{
+    const n=((homeCounts&&homeCounts[b.id])||[]).length,isOn=on.has(b.id),last=isOn&&on.size===1;
+    return`<div class="br-row"><span class="br-dot" style="background:${b.color}"></span><span class="br-name">${esc(b.name)}<small>${n} session${n!==1?"s":""}${isOn?" · on your tree":""}</small></span>
+      ${isOn?`<button class="br-btn off" onclick="setTreeBranch('${b.id}',false)"${last?" disabled title=\"Your tree needs at least one branch\"":""}>REMOVE</button>`:`<button class="br-btn" style="background:${b.color}" onclick="setTreeBranch('${b.id}',true)">+ ADD</button>`}</div>`;
+  }).join("");
+}
+function setTreeBranch(id,on){
+  const cur=new Set(treeBranches().map(b=>b.id));
+  if(on)cur.add(id);else{if(cur.size<=1)return;cur.delete(id);}
+  store.treeBranches=BRANCHES.filter(b=>cur.has(b.id)).map(b=>b.id);
+  saveStore(store);flushConfig();
+  renderBranchSheet();
+  if(homeCounts)drawTree(homeCounts);
+  showToast(on?`${BRANCH[id].name} is growing on your tree`:`${BRANCH[id].name} taken off your tree — its sessions are kept`);
+}
+
 function updateHomeHint(){
   let tapped=false;try{tapped=localStorage.getItem("wt_branch_tapped")==="1";}catch{}
   const h=document.getElementById("homeHint");if(h)h.classList.toggle("gone",tapped);
@@ -6420,7 +6484,7 @@ async function importBackup(input){
     const next=JSON.parse(JSON.stringify(config));
     // Keep everything you have now; only fill in side data you don't have yet
     const empty=v=>v==null||(Array.isArray(v)?!v.length:typeof v==="object"?!Object.keys(v).length:false);
-    const side={archive:store.archive,restrictions:store.restrictions,photoNotes:store.photoNotes,stretches:store.stretches,journey:store.journey,running:(store.running&&((store.running.stages||[]).length||(store.running.kinds||[]).length||(store.running.mountains||[]).length))?store.running:null,cardioJourney:store.cardioJourney,customTags:store.customTags,noShows:store.noShows,restSeeded:store.restSeeded,weekMode:store.weekMode,streak:store.streak,photoSetCounts:store.photoSetCounts,weeklyTarget:store.weeklyTarget,trackCreatine:store.trackCreatine,records:store.records,rotation:store.rotation};
+    const side={archive:store.archive,restrictions:store.restrictions,photoNotes:store.photoNotes,stretches:store.stretches,journey:store.journey,running:(store.running&&((store.running.stages||[]).length||(store.running.kinds||[]).length||(store.running.mountains||[]).length))?store.running:null,cardioJourney:store.cardioJourney,customTags:store.customTags,noShows:store.noShows,restSeeded:store.restSeeded,weekMode:store.weekMode,streak:store.streak,photoSetCounts:store.photoSetCounts,weeklyTarget:store.weeklyTarget,trackCreatine:store.trackCreatine,records:store.records,rotation:store.rotation,treeBranches:store.treeBranches};
     Object.entries(side).forEach(([k,v])=>{if(!empty(v))next[k]=v;});
     store=next;pruneArchive();
     saveStore(store);flushConfig();
