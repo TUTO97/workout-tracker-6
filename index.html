@@ -4918,7 +4918,13 @@ async function doSignOut(){
 }
 
 async function showApp(){
-  resetAllUserState(); // guarantee a clean slate before loading this account
+  // Clean slate before loading this account. Reopening the app as the SAME
+  // person keeps today's unsaved sets, the open day and the cardio draft —
+  // before, every app open wiped them, so an iOS reload mid-workout lost your sets.
+  const me=await currentUser().catch(()=>null);
+  let sameUser=false;try{sameUser=!!me&&localStorage.getItem("wt_owner")===me.id;}catch{}
+  resetAllUserState(sameUser);
+  try{if(me)localStorage.setItem("wt_owner",me.id);}catch{}
   document.getElementById("authOverlay").className="auth-overlay hide";
   document.getElementById("hdrDate").textContent=`// WORKOUT TRACKER · ${td()}`;
   document.getElementById("content").innerHTML=`<div class="loading-state">LOADING YOUR DATA...</div>`;
@@ -4932,9 +4938,17 @@ async function showApp(){
     const idx=days.findIndex(d=>d.key===savedKey);
     if(idx>=0)startIdx=idx;
   }catch{}
-  // Open on the day that's up next in the rotation
-  const rot=await fetchRotation().catch(()=>null),rst=rot&&rotationState(rot);
-  if(rst){const i=days.findIndex(d=>d.key===rst.next);if(i>=0)startIdx=i;}
+  // Mid-workout (unsaved sets typed today) → back to that day. Otherwise open
+  // on the day that's up next in the rotation.
+  let midDay=null;
+  try{const c=JSON.parse(localStorage.getItem("wt_sets_cache")||"null");
+    if(c&&c.date===td()&&c.byDay)midDay=Object.keys(c.byDay).find(k=>Object.values(c.byDay[k]?.sets||{}).some(rowsHaveWork))||null;}catch{}
+  const mi=midDay?days.findIndex(d=>d.key===midDay):-1;
+  if(mi>=0)startIdx=mi;
+  else{
+    const rot=await fetchRotation().catch(()=>null),rst=rot&&rotationState(rot);
+    if(rst){const i=days.findIndex(d=>d.key===rst.next);if(i>=0)startIdx=i;}
+  }
   aDay=startIdx;
   renderTabs();setDay(startIdx);
   bootHome();
@@ -4953,7 +4967,7 @@ function showAuth(){
 // the old user's routine sitting in `store` — and because loadConfig() only
 // overwrites `store` when the new user HAS saved config, a brand-new account
 // inherited it. The first edit then synced it into their row for real.
-function resetAllUserState(){
+function resetAllUserState(keepDrafts){
   // Kill pending writes first — a queued syncConfig from the old account would
   // otherwise fire after the new one logs in and save their data to it.
   clearTimeout(_saveDebounce);_saveDebounce=null;
@@ -4985,7 +4999,10 @@ function resetAllUserState(){
   showCoachBar(false);applyHeaderMode("track");const ci=document.getElementById("coachInp");if(ci)ci.value="";
 
   try{
-    ["wt_sets_cache","wt_active_day","wt_run_draft","wt_tree_seen","wt_tree_seen2","wt_branch_tapped",
+    // Drafts are this person's unsaved work: kept when the same person reopens
+    // the app, wiped on log out or when someone else signs in.
+    (keepDrafts?[]:["wt_sets_cache","wt_active_day","wt_run_draft","wt_owner"]).forEach(k=>localStorage.removeItem(k));
+    ["wt_tree_seen","wt_tree_seen2","wt_branch_tapped",
      // Legacy pre-Supabase keys. These were device-wide, not per-user, so they
      // could migrate one person's old data into whoever logged in next.
      "wt_store","wt_cfg_migrated","wt_migrated"].forEach(k=>localStorage.removeItem(k));
